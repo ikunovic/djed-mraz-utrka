@@ -10,7 +10,13 @@ Stanica "Utrka s Djedom Mrazom" za božićni event: dijete vozi saonice Djeda Mr
 - Udarac u Djeda jačom silom = vožnja ne vrijedi.
 - Sučelje unutar igre (InSim gumbi), TV prikaz, operaterska stranica, javna ljestvica s QR kodom.
 
-**Preuzimaš projekt? Kreni od [START-OVDJE.md](START-OVDJE.md).**
+**Preuzimaš projekt? Kreni od [START-OVDJE.md](START-OVDJE.md).** Plan: [ROADMAP.md](ROADMAP.md) · Želiš pomoći: [CONTRIBUTING.md](CONTRIBUTING.md)
+
+## Kako se razvija
+- Vlasnik (roboZebra & Robokacija) radi na **osobnom, privatnom repou** i povremeno objavljuje ovdje skriptom `tools/objavi-javno.ps1` (skriva tajne, provjerava, commit i push).
+- **Svi mogu doprinijeti:** fork, izmjena, pull request na ovom repou. Prihvaćene promjene vlasnik prenese u osobni repo, pa ih sljedeća objava ne prebriše.
+- Plan je u [ROADMAP.md](ROADMAP.md), a svaka stavka ima svoj issue (oznake `faza-1` … `faza-4`). Slobodno uzmi jednu.
+- Licenca: nekomercijalna upotreba i doprinosi su dopušteni uz navod autorstva; za komercijalnu treba dopuštenje ([LICENSE](LICENSE)).
 
 Upute: [UPUTE-rucno.md](UPUTE-rucno.md) (operater), [PRIRUCNIK-postavljanje.md](PRIRUCNIK-postavljanje.md) (postavljanje). Lozinke i ključevi nisu u repozitoriju (`lokalno-*.txt`).
 

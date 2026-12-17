@@ -18,8 +18,9 @@ Ovo je sve što treba da netko drugi nastavi raditi na igri "Utrka s Djedom Mraz
 1. `README.md`: pravila i kratki pregled.
 2. `UPUTE-rucno.md`: kako operater vodi stanicu korak po korak.
 3. `PRIRUCNIK-postavljanje.md`: instalacija, lozinke, upravljanje LFS-om bez miša, mod, web, podešavanje i zamke. **Najvažnija datoteka za AI.**
-4. `TODO.md`: što je otvoreno (izgled saonica, ciljna linija, objava moda).
-5. `ISPITIVANJE-rezultati.md`: dnevnik testova i mjerenja (što je provjereno, a što nije).
+4. `ROADMAP.md`: plan po fazama (prije eventa, mod i multiplayer, izgled saonica, ideje), s "kako" i "gotovo kad". `TODO.md` je radna bilješka.
+5. `CONTRIBUTING.md`: tok rada osobni → javni repo i pull requestovi.
+6. `ISPITIVANJE-rezultati.md`: dnevnik testova i mjerenja (što je provjereno, a što nije).
 
 Starije datoteke (`HANDOFF-lokalni-ai.md`, `PROMPT-za-lokalnog-ai.md`, `NAPOMENE-real-test.md`, `kartice/`) opisuju ranije faze, kad je cilj bio virtualni Djed i najviše metara u 90 s. Za povijest su korisne, ali **pravila u README-u imaju prednost**.
 

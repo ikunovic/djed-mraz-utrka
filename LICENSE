@@ -1,13 +1,25 @@
-Copyright (c) 2026 roboZebra i Robokacija. Sva prava pridržana.
-Copyright (c) 2026 roboZebra and Robokacija. All rights reserved.
+Copyright (c) 2026 roboZebra i Robokacija. Sva prava pridržana, osim onih navedenih dolje.
+Copyright (c) 2026 roboZebra and Robokacija. All rights reserved except as stated below.
 
-Ovaj repozitorij je javno vidljiv radi pregleda i učenja. Bez pisanog dopuštenja
-roboZebre i Robokacije nije dopušteno kopirati, mijenjati, dijeliti ni komercijalno
-koristiti kod, model saonica, grafiku ni tekstove iz ovog repozitorija.
+DOPUŠTENO (bez posebnog pitanja):
+- pregledavati kod, model saonica, grafiku i upute;
+- napraviti fork, mijenjati ga i predložiti izmjene (pull request) ovom repozitoriju;
+- nekomercijalno koristiti (škole, udruge, učenje, kućna upotreba) uz vidljiv navod
+  "© roboZebra & Robokacija" i poveznicu na https://github.com/ikunovic/djed-mraz-utrka.
 
-This repository is publicly visible for reference only. No licence is granted to copy,
-modify, distribute or use the code, sleigh model, graphics or texts without prior
-written permission from roboZebra and Robokacija.
+NIJE DOPUŠTENO bez pisanog dopuštenja roboZebre i Robokacije:
+- komercijalna upotreba (npr. plaćeni eventi, prodaja, usluge za klijente);
+- uklanjanje oznake autorstva;
+- dijeljenje LFS moda saonica izvan lfs.net.
+
+Doprinosi: slanjem pull requesta autor dopušta roboZebri i Robokaciji da doprinos
+koriste, mijenjaju i objavljuju u ovom projektu i njegovim izvedenicama.
+
+PERMITTED: viewing; forking, modifying and proposing changes (pull requests);
+non-commercial use (schools, associations, learning, home) with visible credit
+"© roboZebra & Robokacija" and a link to this repository.
+NOT PERMITTED without prior written permission: commercial use, removing credit,
+distributing the LFS sleigh mod outside lfs.net.
 
 Live for Speed (LFS) i LFS Editor su vlasništvo Live for Speed (lfs.net) i nisu dio
 ovog repozitorija. node-insim i ostale npm ovisnosti imaju vlastite licence.

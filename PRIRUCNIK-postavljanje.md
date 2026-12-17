@@ -1,7 +1,7 @@
 # Djed Mraz utrka (LFS) — sažetak postavljanja
 
 Sažetak za ponovno postavljanje bez novog istraživanja, za AI i za tehniku. Stanje je od 17.12.2026., provjereno na Ivanovom laptopu (Windows 11).
-Kod je u repou `ikunovic/djed-mraz-utrka` (javni, © roboZebra & Robokacija). Izvorno razvijeno u privatnom repou `ikunovic/Digital-brain-rbk`, mapa `projekti/djed-mraz-utrka/`.
+Kod: osobni (privatni) repo `ikunovic/Digital-brain-rbk`, grana `claude/robokacija-digital-brain-m2g3mx`, mapa `projekti/djed-mraz-utrka/` (izvor istine). Javna kopija: `ikunovic/djed-mraz-utrka`, osvježava se s `tools/objavi-javno.ps1`.
 
 ## 1. Što je to
 - Stanica na eventu: dijete vozi saonice Djeda Mraza u Live for Speedu (LFS). Djeda vozi AI.

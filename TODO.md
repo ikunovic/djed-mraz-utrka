@@ -1,5 +1,7 @@
 # TODO — Djed Mraz utrka (po Ivanovim primjedbama 16.12.)
 
+> Sređeni plan s prijedlozima izvedbe je u [ROADMAP.md](ROADMAP.md). Ovo je radna bilješka.
+
 ## Saonice (mod "SANTA SLEIGH")
 - [x] Pogled iz kokpita: vozač podignut (Driver UP 0,268 m), cesta se vidi; provjereno u 0.8D
 - [ ] Boje / tekstura (sada bijelo-sivo); tekstura `sleigh_tex_2048.jpg`
