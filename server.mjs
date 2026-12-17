@@ -76,6 +76,34 @@ async function pushWeb() {
 }
 if (webOn) setInterval(pushWeb, 30000);
 
+// Utrka uživo na webu: dok runda traje, svake 2 s pošalje kratko stanje (nadimci, metri, Djed, preostalo vrijeme).
+// Kad runda završi, pošalje live:null pa web makne okvir "UŽIVO". Isključi s "web.live": false u config.json.
+const liveOn = webOn && cfg.web?.live !== false;
+let liveBusy = false, liveWasOn = false;
+async function pushLive() {
+  if (!liveOn || liveBusy) return;
+  const on = round.phase === 'countdown' || round.phase === 'running';
+  if (!on && !liveWasOn) return;
+  liveBusy = true;
+  const now = Date.now();
+  const live = on ? {
+    phase: round.phase,
+    time_left_s: Math.max(0, Math.round(timeLeftS(round, now))),
+    finish_m: round.finishM,
+    kids: round.lanes.filter(l => l.active && l.name).map(l => ({ name: String(l.name).slice(0, 16), distance_m: Math.round(l.distance),
+      finished: !!l.finishedAt, failed: l.failed ?? null, time_s: l.finishedAt ? Math.round((l.finishedAt - round.startedAt) / 10) / 100 : null })),
+    santa_m: Math.round(round.santa.active ? round.santa.distance : 0),
+    santa_wait_s: round.phase === 'running' && now - round.startedAt < round.santaDelayS * 1000 ? Math.ceil(round.santaDelayS - (now - round.startedAt) / 1000) : null,
+  } : null;
+  try {
+    const res = await fetch(webUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: webKey, live }), signal: AbortSignal.timeout(4000) });
+    if (res.ok) liveWasOn = on;
+  } catch {}
+  liveBusy = false;
+}
+if (liveOn) setInterval(pushLive, 2000);
+
 const round = createRound(cfg);
 const players = new Map(); // plid -> {plid, ucid, name, ai}
 let lfsConnected = false, connectedAt = 0;

@@ -38,7 +38,8 @@
   "santa_name": "Djed Mraz",
   "notes": "Razine i ciljevi (target_m) su procjena: namjesti ih na probnoj vožnji na licu mjesta.",
   "web": {
-    "url": "https://staging.robokacija.hr/apps/ericsson/api.php"
+    "url": "https://staging.robokacija.hr/apps/ericsson/api.php",
+    "live": true
   },
   "race": {
     "finish_m": 1500,

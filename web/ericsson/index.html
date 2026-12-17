@@ -30,6 +30,12 @@
   .rest li { opacity:.65; }
   .rest li::before { background:#1b335c; color:var(--mute); }
   .empty { color:var(--mute); text-align:center; padding:28px; background:var(--card); border-radius:14px; }
+  .live { margin:12px 0; padding:12px 14px; background:#3a1220; border:2px solid var(--red); border-radius:14px; }
+  .live .top { display:flex; justify-content:space-between; font-weight:700; margin-bottom:8px; }
+  .live .dot { color:var(--red); animation:b 1s steps(2) infinite; } @keyframes b { 50% { opacity:.2; } }
+  .live .row { display:flex; justify-content:space-between; padding:3px 0; font-variant-numeric:tabular-nums; }
+  .bar { height:6px; background:#24406f; border-radius:3px; margin:2px 0 6px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--gold); }
+  .bar.s i { background:var(--red); }
   footer { margin-top:22px; text-align:center; color:var(--mute); font-size:12px; }
 </style>
 </head>
@@ -41,11 +47,12 @@
     <div class="sub">Ericsson Nikola Tesla · 19.12.2026. · Robokacija</div>
   </header>
   <div class="goal"><span>Cilj: <b id="fm">1500 m</b> · tko prvi stigne · najviše 90 s</span></div>
+  <div id="live" class="live" hidden></div>
   <h2>🏁 Najbrži</h2>
   <ol id="board"><li class="empty" style="display:block">Učitavam…</li></ol>
   <h2 id="resth" hidden>Nisu stigli do cilja</h2>
   <ol id="rest" class="rest"></ol>
-  <footer>🎁 = stigao/la prije Djeda Mraza · osvježava se samo · <span id="upd"></span></footer>
+  <footer>🎁 = stigao/la prije Djeda Mraza · dok netko vozi, prati se uživo · <span id="upd"></span><br>© 2026 roboZebra &amp; Robokacija</footer>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -63,10 +70,20 @@ async function load() {
       : '<li class="empty" style="display:block">Još nitko nije stigao do cilja. Budi prvi!</li>';
     $('resth').hidden = !rest.length;
     $('rest').innerHTML = rest.slice(0, 20).map((x) => `<li><span class="n">${esc(x.name)}</span><span class="d">${x.failed === 'udarac' ? 'udarac' : x.distance_m + ' m'}</span></li>`).join('');
+    const L = d.live, fm = d.finish_m || 1500;
+    $('live').hidden = !L;
+    if (L) {
+      const bar = (m, c) => `<div class="bar ${c || ''}"><i style="width:${Math.min(100, m / fm * 100)}%"></i></div>`;
+      $('live').innerHTML = `<div class="top"><span><span class="dot">●</span> UŽIVO</span><span>${L.phase === 'countdown' ? 'start…' : L.time_left_s + ' s'}</span></div>`
+        + L.kids.map((k) => `<div class="row"><span>${esc(k.name)}</span><span>${k.finished && k.time_s != null ? '🏁 ' + fmtT(k.time_s) : k.failed === 'udarac' ? 'udarac' : k.distance_m + ' m'}</span></div>${bar(k.distance_m)}`).join('')
+        + `<div class="row"><span>🎅 Djed Mraz</span><span>${L.santa_wait_s ? 'puni vreću… ' + L.santa_wait_s + ' s' : L.santa_m + ' m'}</span></div>${bar(L.santa_m, 's')}`;
+    }
+    clearTimeout(timer); timer = setTimeout(load, L ? 2000 : 10000);
     $('upd').textContent = d.updated ? 'zadnje: ' + d.updated.slice(11, 16) : '';
-  } catch (e) { $('upd').textContent = 'nema veze, pokušavam opet…'; }
+  } catch (e) { $('upd').textContent = 'nema veze, pokušavam opet…'; clearTimeout(timer); timer = setTimeout(load, 10000); }
 }
-load(); setInterval(load, 10000);
+let timer = null;
+load();
 </script>
 </body>
 </html>

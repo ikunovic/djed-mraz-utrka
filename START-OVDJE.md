@@ -35,6 +35,7 @@ Starije datoteke (`HANDOFF-lokalni-ai.md`, `PROMPT-za-lokalnog-ai.md`, `NAPOMENE
 | `config.json` | **sve postavke** (`race.*`: cilj, kašnjenje Djeda, udarac, imena AI-jeva, web URL) |
 | `public/` | TV, operater, QR |
 | `web/ericsson/` | PHP i MySQL javna ljestvica (na stagingu je u repou `ikunovic/robokacija` pod `apps/ericsson/`) |
+| `WEB-API.md` | kako stanica razgovara s webom: adrese, GET/POST, `?ping`, utrka uživo (`live`), kako dodati klijenta |
 | `model/` | model saonica (`make_sleigh.py` ga generira), tekstura, postavke za LFS Editor, snimke za lfs.net |
 | `tools/` | `lfs-cmd.mjs` (InSim naredbe), `lfs-klik.ps1` (klik i tipke u LFS prozoru), `foto.mjs` (snimke), `jrr-test.mjs` i `aic-test.mjs` (pokusi s držanjem AI-ja) |
 | `test/run-tests.mjs` | `npm test` |
