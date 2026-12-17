@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operater: Djed Mraz utrka</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--ink:#f1f5f9;--muted:#94a3b8;--red:#dc2626;--green:#16a34a;--gold:#facc15}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:18px}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.st{display:flex;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--red)}
+.dot.ok{background:var(--green)}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;padding:12px;font-size:18px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font-size:20px;padding:14px 18px;border-radius:12px;border:0;color:#fff;background:#475569;cursor:pointer;font-weight:700}
+button:disabled{opacity:.4}
+.go{background:var(--green);font-size:30px;padding:20px;width:100%}
+.stop{background:var(--red)}
+.lv{display:flex;gap:8px;flex-wrap:wrap}
+.lv button{flex:1;min-width:130px;background:#334155}
+.lv button.on{background:var(--gold);color:#111}
+.big{font-size:44px;font-weight:800;color:var(--gold);text-align:center}
+small{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:16px}td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.x{background:none;color:var(--muted);padding:2px 8px;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Djed Mraz utrka: operater</h1>
+<div class="card st"><span><i class="dot" id="dLfs"></i><span id="tLfs">LFS</span></span><span id="tPl"></span><span id="tPh"></span></div>
+<div class="card"><label>Težina</label><div class="lv" id="levels"></div><small id="lvInfo"></small></div>
+<div class="card grid" id="lanes"></div>
+<div class="card"><div class="big" id="clock">—</div><button class="go" id="go">START</button>
+<div style="display:flex;gap:10px;margin-top:10px"><button class="stop" id="stop" style="flex:1">Prekini</button><button id="next" style="flex:1">Sljedeće dijete</button></div></div>
+<div class="card"><label>Ljestvica (nadimci, bez prezimena)</label><table id="board"></table>
+<div style="margin-top:10px"><button id="clr" style="font-size:14px;padding:8px 12px">Obriši cijelu ljestvicu…</button></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let S=null,sel={};
+const api=(p,b)=>fetch('/api/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>({ok:false}));
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let built=false;
+function build(){
+  $('levels').innerHTML=Object.entries(S.levels).map(([k,v])=>`<button data-k="${k}">${esc(v.label)}</button>`).join('');
+  $('levels').onclick=e=>{const k=e.target.dataset.k;if(k)api('level',{level:k})};
+  $('lanes').innerHTML=[0,1].map(i=>`<div><label>Traka ${i+1}: nadimak</label><input id="n${i}" maxlength="20" placeholder="npr. Lana" autocomplete="off">
+  <label style="margin-top:8px">Auto (igrač u LFS-u)</label><select id="p${i}"></select></div>`).join('');
+  [0,1].forEach(i=>{
+    $('n'+i).oninput=()=>api('lane',{i,name:$('n'+i).value});
+    $('p'+i).onchange=()=>api('lane',{i,plid:$('p'+i).value===''?null:Number($('p'+i).value)});
+  });
+  built=true;
+}
+function render(){
+  if(!S)return; if(!built)build();
+  $('dLfs').className='dot'+(S.lfs.connected?' ok':'');$('tLfs').textContent=S.lfs.connected?`LFS spojen (${S.lfs.host}:${S.lfs.port})`:'LFS NIJE spojen';
+  $('tPl').textContent=`Auta na stazi: ${S.players.length}`;$('tPh').textContent={idle:'Spreman',countdown:'Odbrojavanje',running:'Vožnja',finished:'Kraj'}[S.phase];
+  [...$('levels').children].forEach(b=>b.classList.toggle('on',b.dataset.k==S.level));
+  $('lvInfo').textContent=S.santa.real?`Djed Mraz vozi: ${S.santa.distance_m} m`:`Cilj Djeda Mraza: ${S.santa.target_m} m`;
+  const busy=S.phase==='countdown'||S.phase==='running';
+  [0,1].forEach(i=>{
+    const l=S.lanes[i],n=$('n'+i),p=$('p'+i);
+    if(document.activeElement!==n&&n.value!==l.name)n.value=l.name;
+    const opts='<option value="">— nema —</option>'+S.players.map(pl=>`<option value="${pl.plid}">${esc(pl.name)} (#${pl.plid})</option>`).join('');
+    if(p.dataset.o!==opts){p.innerHTML=opts;p.dataset.o=opts}
+    p.value=l.plid==null?'':String(l.plid);n.disabled=p.disabled=busy;
+  });
+  $('go').disabled=busy;$('stop').disabled=!busy;$('next').disabled=S.phase!=='finished';
+  const left=S.phase==='running'||S.phase==='countdown'?Math.max(0,S.timeLeftS-(Date.now()-S.t)/1000):S.timeLeftS;
+  $('clock').textContent=S.phase==='idle'?'—':S.phase==='finished'?'KRAJ: '+S.lanes.filter(l=>l.active).map(l=>`${l.name} ${l.distance_m} m`).join(' | '):Math.ceil(left)+' s';
+  $('board').innerHTML=S.board.map(r=>`<tr><td>${esc(r.name)}</td><td><b>${r.distance_m} m</b></td><td>${r.beat_santa?'🎅 pobjeda':''}</td><td><button class="x" data-at="${r.at}" data-n="${esc(r.name)}">✕</button></td></tr>`).join('')||'<tr><td>Još nema rezultata</td></tr>';
+}
+$('go').onclick=async()=>{const r=await api('start');if(!r.ok)alert(r.error||'Ne mogu pokrenuti.')};
+$('stop').onclick=()=>api('stop');$('next').onclick=()=>api('new');
+$('clr').onclick=()=>{if(confirm('Obrisati CIJELU ljestvicu?'))api('board/clear',{confirm:'DA'})};
+$('board').onclick=e=>{const a=e.target.dataset.at;if(a&&confirm('Ukloniti rezultat '+e.target.dataset.n+'?'))api('board/remove',{at:a})};
+const es=new EventSource('/events');es.onmessage=e=>{S=JSON.parse(e.data);render()};setInterval(render,250);
+</script>
+<p style="text-align:center;font-size:12px;opacity:.5;margin:18px 0">© 2026 roboZebra &amp; Robokacija · sva prava pridržana</p>
+</body>
+</html>

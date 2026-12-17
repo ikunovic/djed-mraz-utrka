@@ -1,0 +1,52 @@
+{
+  "duration_hint": "Vozi što dalje u {duration} sekundi i pobijedi Djeda Mraza!",
+  "controls": {
+    "gas": "desna pedala (ili tipka GAS)",
+    "brake": "lijeva pedala (ili tipka KOČNICA)",
+    "gear_up": "desna pločica na volanu (ili tipka S)",
+    "gear_down": "lijeva pločica na volanu (ili tipka A)",
+    "reverse": "tipka RIKVERC (tipka R)",
+    "reset": "velika crvena tipka RESET"
+  },
+  "profiles": {
+    "mladi": {
+      "label": "Mlađi (detaljna pomoć)",
+      "gearbox": "auto",
+      "start_view": "outside",
+      "hints": ["gas", "brake", "reset"],
+      "steps": [
+        { "icon": "seat",    "title": "Sjedni udobno",   "text": "Edukator ti namjesti sjedalo i produžetke za pedale. Stopala moraju sama doseći gas i kočnicu." },
+        { "icon": "wheel",   "title": "Primi volan",      "text": "Obje ruke na volan. Gledaj u ekran ispred sebe." },
+        { "icon": "gas",     "title": "GAS",              "text": "{gas}. Pritišći lagano, pa jače." },
+        { "icon": "brake",   "title": "KOČNICA",          "text": "{brake}. Pritisni kad trebaš stati." },
+        { "icon": "gear",    "title": "Mjenjač",          "text": "Mjenjač je automatski: samo daj gas. Edukator će ti pokazati ako treba promijeniti stupanj." },
+        { "icon": "reverse", "title": "Rikverc",          "text": "Stani. Pritisni {reverse} i daj gas: auto vozi unatrag. Opet pritisni za vožnju naprijed." },
+        { "icon": "reset",   "title": "Zapeo/la si?",     "text": "Pritisni {reset}: auto se vrati na početak. Ili pozovi edukatora." },
+        { "icon": "goal",    "title": "Cilj",             "text": "{duration_hint}" }
+      ]
+    },
+    "srednji": {
+      "label": "Srednji",
+      "gearbox": "auto",
+      "start_view": "outside",
+      "hints": ["reset"],
+      "steps": [
+        { "icon": "gas",     "title": "Gas i kočnica",    "text": "Gas: {gas}. Kočnica: {brake}." },
+        { "icon": "reverse", "title": "Rikverc",          "text": "Stani, pritisni {reverse}, pa gas." },
+        { "icon": "reset",   "title": "Reset",            "text": "Zapeo/la si? {reset}." },
+        { "icon": "goal",    "title": "Cilj",             "text": "{duration_hint}" }
+      ]
+    },
+    "stariji": {
+      "label": "Stariji (kratke upute)",
+      "gearbox": "manual",
+      "start_view": "cockpit",
+      "hints": [],
+      "steps": [
+        { "icon": "gear",    "title": "Mjenjač",          "text": "Viši stupanj: {gear_up}. Niži: {gear_down}. Rikverc: {reverse}." },
+        { "icon": "reset",   "title": "Reset",            "text": "{reset}" },
+        { "icon": "goal",    "title": "Cilj",             "text": "{duration_hint}" }
+      ]
+    }
+  }
+}

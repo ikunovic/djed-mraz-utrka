@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utrka s Djedom Mrazom</title>
+<style>
+:root{--bg1:#0b1b3a;--bg2:#16346b;--red:#e5383b;--gold:#ffd166;--snow:#f4f8ff;--ink:#ffffff;--muted:#a9bddf;--green:#52d681}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2))}
+#snow{position:fixed;inset:0;pointer-events:none;opacity:.5}
+.wrap{position:relative;height:100%;display:grid;grid-template-columns:1fr 26vw;gap:2vw;padding:2.2vw 2.4vw}
+h1{margin:0;font-size:3.2vw;letter-spacing:.02em}
+h1 small{display:block;font-size:1.3vw;color:var(--muted);font-weight:400;margin-top:.3vw}
+.left{display:flex;flex-direction:column;gap:1.6vw;min-width:0}
+.timer{font-size:9vw;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--gold);text-shadow:0 .3vw 1vw #0006}
+.timer.big{font-size:16vw;text-align:center;color:#fff}
+.status{font-size:1.8vw;color:var(--muted)}
+.lanes{display:flex;flex-direction:column;gap:1.4vw;flex:1;justify-content:center}
+.lane{background:#ffffff14;border:.15vw solid #ffffff22;border-radius:1.4vw;padding:1.2vw 1.6vw}
+.lane .row{display:flex;justify-content:space-between;align-items:baseline;gap:1vw}
+.lane .nm{font-size:2.6vw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane .m{font-size:4.6vw;font-weight:800;font-variant-numeric:tabular-nums;color:var(--gold)}
+.lane .m small{font-size:1.8vw;color:var(--muted);font-weight:400}
+.track{position:relative;height:3.4vw;margin-top:.8vw;border-radius:2vw;background:#00000040;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c1121f,#e5383b);border-radius:2vw;transition:width .25s linear}
+.flag{position:absolute;right:.6vw;top:50%;transform:translateY(-50%);font-size:1.7vw;color:#fff}
+.santa{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:2.2vw;transition:left .25s linear;filter:drop-shadow(0 0 .4vw #000)}
+.beat{color:var(--green);font-weight:800}
+.right{background:#ffffff12;border:.15vw solid #ffffff22;border-radius:1.4vw;padding:1.4vw 1.6vw;display:flex;flex-direction:column;min-width:0}
+.right h2{margin:0 0 .8vw;font-size:2vw;color:var(--gold)}
+ol{list-style:none;margin:0;padding:0;counter-reset:n;overflow:hidden}
+li{counter-increment:n;display:flex;gap:.8vw;align-items:baseline;font-size:1.7vw;padding:.45vw 0;border-bottom:1px solid #ffffff14}
+li::before{content:counter(n);width:2vw;color:var(--muted);text-align:right}
+li .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .d{font-weight:700;font-variant-numeric:tabular-nums}
+li .w{color:var(--green)}
+.assist{display:grid;gap:1.1vw;margin-top:.4vw}
+.assist.d{grid-template-columns:1fr 1fr}
+.step{display:flex;gap:1.1vw;align-items:center;background:#ffffff14;border:.12vw solid #ffffff22;border-radius:1.2vw;padding:.9vw 1.1vw}
+.step .ic{flex:0 0 5.2vw;height:5.2vw;color:var(--gold)}
+.step.c .ic{flex-basis:3.4vw;height:3.4vw}
+.step b{display:block;font-size:2vw}
+.step span{display:block;font-size:1.45vw;color:#dbe6ff;line-height:1.25}
+.step.c b{font-size:1.5vw}.step.c span{font-size:1.2vw}
+.hints{display:flex;gap:1.2vw;margin-top:.6vw}
+.hint{display:flex;gap:.8vw;align-items:center;background:#00000040;border-radius:1vw;padding:.5vw 1vw;font-size:1.3vw}
+.hint .ic{width:2.6vw;height:2.6vw;color:var(--gold)}
+.banner{position:fixed;left:0;right:0;bottom:0;padding:.6vw 2vw;font-size:1.2vw;background:#7a1620;color:#fff;display:none;text-align:center}
+.show{display:block}
+.result{font-size:3.4vw;text-align:center;font-weight:800}
+.confetti{position:fixed;inset:0;pointer-events:none}
+.qr{display:flex;align-items:center;gap:12px;margin-top:14px;color:#a9bddf;font-size:16px}.qr img{width:110px;height:110px;background:#fff;border-radius:8px;padding:4px;image-rendering:pixelated}
+#board li.hd{color:#ffd166;font-weight:700;margin-top:10px;border:0}
+#board li.hd::before{content:none}
+#board li.no{opacity:.6}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti" class="confetti"></canvas>
+<div class="wrap">
+  <div class="left">
+    <div><h1>Pobijedi Djeda Mraza u utrci! <small id="sub"></small></h1></div>
+    <div id="mid"></div>
+    <div class="lanes" id="lanes"></div>
+  </div>
+  <div class="right"><h2>Ljestvica</h2><ol id="board"></ol><div class="qr"><img src="ljestvica-qr.png" alt="QR"><span>Ljestvica na mobitelu</span></div></div>
+</div>
+<div class="banner" id="banner">Nema veze s Live for Speed — provjeri da je igra pokrenuta i da je InSim uključen.</div>
+<script type="module">
+const fmtT=t=>t==null?'':t.toFixed(2).replace('.',',')+' s';
+import { ICONS } from './icons.js';
+const $=id=>document.getElementById(id);
+let S=null, offset=0;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fmt(t){t=Math.max(0,t);const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')}
+function render(){
+  if(!S) return;
+  const now=Date.now()+offset;
+  const left=S.phase==='running'?Math.max(0,S.timeLeftS-(now-S.t)/1000):S.timeLeftS;
+  $('banner').classList.toggle('show',!S.lfs.connected);
+  const FM=S.finishM||0;
+  $('sub').textContent=FM?`${S.levels[S.level]?.label||''} · cilj ${FM} m · tko prvi stigne · najviše ${S.durationS} s`
+    :`${S.levels[S.level]?.label||''} · ${S.santa.real?`prestigni Djeda Mraza (${S.santa.distance_m} m)`:`cilj ${S.santa.target_m} m`} u ${S.durationS} s`;
+  let mid='';
+  if(S.phase==='idle'){
+    const a=S.assist, detailed=a&&a.profile==='mladi';
+    mid=a?`<div class="status">${esc(a.label)}</div><div class="assist ${detailed?'d':''}">${a.steps.map(x=>`<div class="step ${detailed?'':'c'}"><div class="ic">${ICONS[x.icon]||''}</div><div><b>${esc(x.title)}</b><span>${esc(x.text)}</span></div></div>`).join('')}</div>`
+      :`<div class="status">${FM?`Stigni do ${FM} m prije Djeda Mraza! Imaš ${S.durationS} sekundi.`:`Spremni? Javi se na stanicu i vozi najdalje što možeš u ${S.durationS} sekundi.`}</div>`;
+  }
+  if(S.phase==='countdown') mid=`<div class="timer big">${Math.max(1,Math.ceil(left))}</div>`;
+  if(S.phase==='running'){
+    const h=(S.assist&&S.assist.hints)||[];
+    mid=`<div class="timer">${fmt(left)}</div>`+(h.length?`<div class="hints">${h.map(x=>`<div class="hint"><div class="ic">${ICONS[x.icon]||''}</div><div><b>${esc(x.label)}</b></div></div>`).join('')}</div>`:'');
+  }
+  if(S.phase==='finished'){
+    const R=S.lastResult||[], win=R.some(r=>r.beat_santa);
+    const line=r=>r.failed==='udarac'?`${esc(r.name)}: udarac u Djeda, vožnja ne vrijedi`
+      :r.failed==='vrijeme'?`${esc(r.name)}: isteklo vrijeme, ${r.distance_m} m`
+      :r.gap_s!=null?(r.gap_s>0?`${esc(r.name)}: ${fmtT(r.time_s)} 🏆 ${fmtT(r.gap_s)} ispred Djeda!`:`${esc(r.name)}: ${fmtT(r.time_s)}, Djed je bio brži ${fmtT(-r.gap_s)}`)
+      :r.gap_m!=null?`${esc(r.name)}: ${fmtT(r.time_s)} 🏆 Djed je bio ${r.gap_m} m iza!`
+      :r.beat_santa?`${esc(r.name)}: ${fmtT(r.time_s)} 🏆 prije Djeda!`:`${esc(r.name)}: ${fmtT(r.time_s)}, Djed je bio brži`;
+    mid=FM&&R.length?`<div class="result">${win?'Pobijedio/la si Djeda Mraza! 🎅':'Stani na kraj reda pa pokušaj opet!'}</div><div class="status">${R.map(line).join('<br>')}</div>`
+      :`<div class="result">${win?'Pobijedio/la si Djeda Mraza! 🎅':'Kraj vožnje!'}</div>`;
+    if(win) burst();
+  }
+  $('mid').innerHTML=mid;
+  const elapsed=S.phase==='running'?(S.durationS-left):(S.phase==='finished'?S.durationS:0);
+  const lanes=S.lanes.filter(l=>l.name);
+  // pravi Djed (AI auto): staza se skalira po onome tko je najdalje; inače virtualni Djed po vremenu
+  const real=!!S.santa.real, santaM=real?S.santa.distance_m:FM?0:S.santa.target_m;
+  const santaTag=real?(S.santa.waitS?`🎅 puni vreću (${S.santa.waitS} s)`:`🎅 ${santaM} m`):S.santa.pending?`🎅 u boksu${S.santa.waitS!=null?` (${S.santa.waitS} s)`:''}`:`🎅 ${santaM} m`;
+  const EX=['💚','🔵'], ex=S.extras||[];
+  const scale=FM||(real?Math.max(S.santa.target_m,santaM,...lanes.map(l=>l.distance_m)):S.santa.target_m);
+  const santaPos=Math.min(1,real||FM?santaM/scale:elapsed/S.durationS);
+  $('lanes').innerHTML=lanes.map(l=>{
+    const p=Math.min(1,l.distance_m/scale);
+    const beat=real?l.distance_m>santaM:l.distance_m>=santaM;
+    const val=l.failed==='udarac'?`<span style="color:#ff6b6b">UDARAC</span>`:l.finished&&l.time_s?`${fmtT(l.time_s)}`:`${l.distance_m}<small> m</small>`;
+    return `<div class="lane"><div class="row"><div class="nm">🛷 ${esc(l.name)}</div><div class="m ${beat?'beat':''}">${val}</div></div>
+    <div class="track"><div class="fill" style="width:${p*100}%"></div>${ex.map((e,i)=>`<div class="santa" style="left:${Math.min(1,e.distance_m/scale)*100}%;font-size:1.4vw">${EX[i]}</div>`).join('')}${real||!S.santa.pending?`<div class="santa" style="left:${santaPos*100}%">🎅</div>`:''}<div class="flag">${FM?`🏁 ${FM} m · ${santaTag}`:real?`🎅 ${santaM} m`:`🏁 ${santaM} m`}</div></div></div>`;
+  }).join('') + (lanes.length&&ex.length?`<div class="status" style="font-size:1.8vw;text-align:center">${ex.map((e,i)=>`${EX[i]} ${esc(e.name)} ${e.finished?'CILJ':e.distance_m+' m'}`).join(' &nbsp;·&nbsp; ')}</div>`:'');
+  const fast=S.board.filter(r=>r.time_s!=null), rest=S.board.filter(r=>r.time_s==null);
+  $('board').innerHTML=(FM?`<li class="hd">🏁 Najbrži do ${FM} m</li>`:'')
+    +(FM?fast:S.board).slice(0,10).map(r=>`<li><span class="n">${esc(r.name)}</span><span class="d ${r.beat_santa?'w':''}">${FM?fmtT(r.time_s):r.distance_m+' m'}</span></li>`).join('')
+    +(FM&&!fast.length?'<li style="color:#a9bddf">Još nitko nije stigao do cilja</li>':'')
+    +(FM&&rest.length?`<li class="hd">Nisu stigli (90 s)</li>`+rest.slice(0,5).map(r=>`<li class="no"><span class="n">${esc(r.name)}</span><span class="d">${r.failed==='udarac'?'udarac':r.distance_m+' m'}</span></li>`).join(''):'')
+    ||'<li style="color:#a9bddf">Još nema rezultata</li>';
+}
+
+// ---- DEMO (?demo): simulacija bez servera, samo za pregled izgleda ----
+if(new URLSearchParams(location.search).has('demo')||window.__DEMO__){
+  const DEMO_ASSIST={profile:'mladi',label:'Mlađi (detaljna pomoć)',hints:[{icon:'gas',label:'GAS'},{icon:'brake',label:'KOČNICA'},{icon:'reset',label:'RESET'}],steps:[{icon:'seat',title:'Sjedni udobno',text:'Edukator ti namjesti sjedalo i produžetke za pedale.'},{icon:'wheel',title:'Primi volan',text:'Obje ruke na volan.'},{icon:'gas',title:'GAS',text:'Desna pedala. Pritišći lagano, pa jače.'},{icon:'brake',title:'KOČNICA',text:'Lijeva pedala.'},{icon:'reverse',title:'Rikverc',text:'Stani, pritisni R i daj gas.'},{icon:'reset',title:'Zapeo/la si?',text:'Velika crvena tipka RESET.'}]};
+  const levels={"1":{label:"Lakša (mlađi)"},"2":{label:"Srednja"},"3":{label:"Teška (stariji)"}};
+  const board=[["Ivo",1560,1],["Lana",1320,1],["Toma",1210,0],["Marko",1105,0],["Petra",980,0],["Nika",845,0]].map(([name,d,w],i)=>({name,distance_m:d,beat_santa:!!w,at:String(i)}));
+  const D=30,CD=3,T=1400,ID=9; let t0=Date.now(),cycle=ID+D+CD+6;
+  function fake(){
+    const e0=((Date.now()-t0)/1000)%cycle; let phase,left,dA=0,dB=0,res=null; const e=e0-ID;
+    if(e0<ID){phase='idle';left=D}
+    else if(e<CD){phase='countdown';left=CD-e}
+    else if(e<CD+D){phase='running';const r=e-CD;left=D-r;dA=Math.round(T*1.08*r/D*(1+.08*Math.sin(r)));dB=Math.round(T*.85*r/D*(1+.1*Math.sin(r*1.3+1)))}
+    else{phase='finished';left=0;dA=Math.round(T*1.08);dB=Math.round(T*.85);res=[{beat_santa:true}]}
+    return {t:Date.now(),lfs:{connected:true},phase,level:2,levels,santa:{name:'Djed Mraz',target_m:T},durationS:D,timeLeftS:left,
+      assist:DEMO_ASSIST,lanes:[{name:'Lana',active:true,distance_m:dA},{name:'Marko',active:true,distance_m:dB}],players:[],board,lastResult:res};
+  }
+  window.EventSource=function(){setInterval(()=>{this.onmessage&&this.onmessage({data:JSON.stringify(fake())})},200)};
+}
+const es=new EventSource('/events');
+es.onmessage=e=>{S=JSON.parse(e.data);offset=0;render()};
+setInterval(render,100);
+// snijeg
+const c=$('snow'),x=c.getContext('2d');let fl=[];
+function rs(){c.width=innerWidth;c.height=innerHeight;fl=Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*3,v:.4+Math.random()*1.1}))}
+addEventListener('resize',rs);rs();
+(function f(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';for(const s of fl){s.y+=s.v;s.x+=Math.sin(s.y/40)*.3;if(s.y>c.height){s.y=-5;s.x=Math.random()*c.width}x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}requestAnimationFrame(f)})();
+// konfeti
+const cc=$('confetti'),cx=cc.getContext('2d');let parts=[],bursting=false;
+function burst(){if(bursting)return;bursting=true;cc.width=innerWidth;cc.height=innerHeight;parts=Array.from({length:160},()=>({x:Math.random()*cc.width,y:-10-Math.random()*cc.height*.5,vx:(Math.random()-.5)*4,vy:2+Math.random()*5,c:['#ffd166','#e5383b','#52d681','#fff'][Math.random()*4|0],s:5+Math.random()*7}));
+  (function g(){cx.clearRect(0,0,cc.width,cc.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s*.6)});parts=parts.filter(p=>p.y<cc.height+20);if(parts.length)requestAnimationFrame(g);else{cx.clearRect(0,0,cc.width,cc.height);setTimeout(()=>bursting=false,3000)}})()}
+</script>
+<div style="position:fixed;right:1vw;bottom:.6vw;font-size:max(11px,.8vw);color:#ffffff66;pointer-events:none">© 2026 roboZebra &amp; Robokacija</div>
+</body>
+</html>

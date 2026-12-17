@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Utrka s Djedom Mrazom · ljestvica</title>
+<style>
+  :root { --bg:#0b1d3a; --card:#13294f; --ink:#f4f7ff; --mute:#a9bddf; --red:#e63946; --gold:#ffd166; --green:#5fd38d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at 50% -20%,#1f4a8a,var(--bg) 60%); color:var(--ink); min-height:100vh; }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 40px; }
+  header { text-align:center; margin-bottom:18px; }
+  .santa { font-size:56px; line-height:1; }
+  h1 { font-size:26px; margin:8px 0 4px; }
+  .sub { color:var(--mute); font-size:14px; }
+  .goal { margin:16px 0; padding:12px 14px; background:var(--card); border-radius:14px; display:flex; justify-content:space-between; align-items:center; font-size:15px; }
+  .goal b { color:var(--gold); font-size:18px; }
+  ol { list-style:none; margin:0; padding:0; counter-reset:r; }
+  li { counter-increment:r; display:flex; align-items:center; gap:12px; padding:12px 14px; margin:8px 0; background:var(--card); border-radius:14px; }
+  li::before { content:counter(r); width:30px; height:30px; border-radius:50%; background:#24406f; display:grid; place-items:center; font-weight:700; flex:none; }
+  li:nth-child(1)::before { background:var(--gold); color:#3a2a00; }
+  li:nth-child(2)::before { background:#d9e2ef; color:#223; }
+  li:nth-child(3)::before { background:#d08b4f; color:#2a1500; }
+  .n { flex:1; font-weight:600; font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .d { font-variant-numeric:tabular-nums; font-weight:700; }
+  .w { color:var(--green); }
+  .w::after { content:" 🎁"; }
+  h2 { font-size:17px; color:var(--gold); margin:18px 4px 6px; }
+  .rest li { opacity:.65; }
+  .rest li::before { background:#1b335c; color:var(--mute); }
+  .empty { color:var(--mute); text-align:center; padding:28px; background:var(--card); border-radius:14px; }
+  footer { margin-top:22px; text-align:center; color:var(--mute); font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="santa">🎅🛷</div>
+    <h1>Utrka s Djedom Mrazom</h1>
+    <div class="sub">Ericsson Nikola Tesla · 19.12.2026. · Robokacija</div>
+  </header>
+  <div class="goal"><span>Cilj: <b id="fm">1500 m</b> · tko prvi stigne · najviše 90 s</span></div>
+  <h2>🏁 Najbrži</h2>
+  <ol id="board"><li class="empty" style="display:block">Učitavam…</li></ol>
+  <h2 id="resth" hidden>Nisu stigli do cilja</h2>
+  <ol id="rest" class="rest"></ol>
+  <footer>🎁 = stigao/la prije Djeda Mraza · osvježava se samo · <span id="upd"></span></footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+async function load() {
+  try {
+    const r = await fetch('api.php', { cache: 'no-store' });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'greška');
+    const fmtT = (t) => t.toFixed(2).replace('.', ',') + ' s';
+    const fast = d.board.filter((x) => x.time_s != null), rest = d.board.filter((x) => x.time_s == null);
+    if (d.finish_m) $('fm').textContent = d.finish_m + ' m';
+    $('board').innerHTML = fast.length
+      ? fast.slice(0, 30).map((x) => `<li><span class="n">${esc(x.name)}</span><span class="d ${x.beat_santa ? 'w' : ''}">${fmtT(x.time_s)}</span></li>`).join('')
+      : '<li class="empty" style="display:block">Još nitko nije stigao do cilja. Budi prvi!</li>';
+    $('resth').hidden = !rest.length;
+    $('rest').innerHTML = rest.slice(0, 20).map((x) => `<li><span class="n">${esc(x.name)}</span><span class="d">${x.failed === 'udarac' ? 'udarac' : x.distance_m + ' m'}</span></li>`).join('');
+    $('upd').textContent = d.updated ? 'zadnje: ' + d.updated.slice(11, 16) : '';
+  } catch (e) { $('upd').textContent = 'nema veze, pokušavam opet…'; }
+}
+load(); setInterval(load, 10000);
+</script>
+</body>
+</html>

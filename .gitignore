@@ -1,0 +1,9 @@
+node_modules/
+data/rezultati.json
+data/test-rezultati.json
+lokalno-admin.txt
+lokalno-lfs-mapa.txt
+model/upload/*.7z
+model/upload/pregled-snimki.jpg
+lokalno-web-kljuc.txt
+data/rezultati-*.json

@@ -1,0 +1,17 @@
+{
+  "name": "djed-mraz-utrka",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Djed Mraz utrka: Live for Speed (InSim) mjerenje metara u 90 s + ljestvica za TV (Ericsson 19.12.2026.)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "mock": "node test/mock-lfs.mjs",
+    "demo": "node test/demo.mjs",
+    "test": "node --test test/run-tests.mjs test/limiter-test.mjs",
+    "limiter": "node limiter.mjs"
+  },
+  "dependencies": {
+    "node-insim": "6.7.0"
+  }
+}

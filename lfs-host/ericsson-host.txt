@@ -1,0 +1,25 @@
+// Ericsson 19.12. - LFS lokalni host za "Utrku s Djedom Mrazom"
+// Pokretanje: LFS.exe /cfg=ericsson-host.txt  (datoteka mora biti u LFS mapi; kopira je pokreni-lfs-host.bat)
+// LAN host bez lfs.net mastera: drugi laptop se spaja u LFS chatu s  /mp IP-HOSTA 63392
+/usemaster=no
+/port=63392
+/mode=s3
+/track=BL1
+/cars=XFG+UF1+XRG+FBM
+/maxguests=4
+/carsmax=6
+/carshost=4
+/carsguest=2
+/laps=0
+/qual=0
+/wind=0
+/dedicated=no
+/vote=no
+/select=no
+/midrace=yes
+/canreset=yes
+/autokick=no
+/start=fixed
+/player=Ericsson
+/windowed=yes
+/insim=29999
