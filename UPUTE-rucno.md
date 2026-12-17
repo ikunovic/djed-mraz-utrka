@@ -18,7 +18,8 @@ Ovo su upute za ono što radi čovjek na laptopu. Pisane su opisno, korak po kor
 2. TV stranicu prebaci na veliki ekran (F11 za cijeli ekran).
 3. **U LFS-u:** Single Player → odaberi auto **SANTA SLEIGH** (Garage) → stazu Blackwood GP → **add AI driver** tri puta: **Mraz** (Djed), **Grinch** i **Nikola**. Imena moraju biti točno takva. Zatim pritisni **join race**, pa GO.
    *Slika: LFS Single Player ekran sa saonicama i gumbom "add AI driver".*
-4. Kad si na stazi, provjeri da u gornjem lijevom kutu piše "InSim - TCP: Djed Mraz utrka". Ako ne piše, otvori chat tipkom **T** i upiši `/insim 29999`.
+4. Na stazi na 1500 m je **iscrtkana bijela ciljna traka s dva čunja** (layout `BL1_djedmraz` se učita sam). Ako je nema: u izborniku (prije GO) otvori chat (T) i upiši `/axload djedmraz`.
+5. Kad si na stazi, provjeri da u gornjem lijevom kutu piše "InSim - TCP: Djed Mraz utrka". Ako ne piše, otvori chat tipkom **T** i upiši `/insim 29999`.
 
 ## Jedna vožnja
 

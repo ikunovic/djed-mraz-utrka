@@ -98,7 +98,10 @@ inSim.on('connect', () => {
   lfsConnected = true; connectedAt = Date.now(); console.log('LFS: spojeno');
   // zatraži popis igrača koji su već na stazi
   inSim.send(new IS_TINY({ ReqI: 2, SubT: TinyType.TINY_NPL }));
+  inSim.send(new IS_TINY({ ReqI: 3, SubT: TinyType.TINY_SST }));
 });
+let raceInProg = null;   // 0 = nema utrke (izbornik / treba kliknuti GO), 1 = utrka, 2 = kvalifikacije
+inSim.on(PacketType.ISP_STA, (p) => { raceInProg = p.RaceInProg; });
 inSim.on('disconnect', () => { const quick = lfsConnected && Date.now() - connectedAt < 2000; lfsConnected = false; players.clear(); console.log('LFS: veza prekinuta, ponovno za 3 s' + (quick ? ' (LFS je odmah prekinuo: kriva ili nedostaje admin lozinka? --lfs-admin ili LFS_ADMIN)' : '')); setTimeout(connectLfs, 3000); broadcast(); });
 inSim.on('error', (e) => { console.log('LFS greška:', e.message); });
 inSim.on(PacketType.ISP_NPL, (p) => {
@@ -277,6 +280,7 @@ const server = http.createServer(async (req, res) => {
         round.level = Number(lv); broadcast(); return json(res, 200, { ok: true });
       }
       case '/api/start': {
+        if (lfsConnected && raceInProg === 0) return json(res, 409, { ok: false, error: 'U LFS-u utrka nije pokrenuta. Klikni GO (Single Player) pa ponovno START.' });
         const missing = round.lanes.filter(l => l.plid != null && l.name && lfsConnected && !players.has(l.plid));
         if (missing.length) return json(res, 409, { ok: false, error: `Auto za "${missing.map(l => l.name).join('", "')}" više nije na stazi. Ponovno odaberi auto.` });
         const canRestart = lfsConnected && cfg.race?.restart_on_start !== false && round.santaDelayS > 0;

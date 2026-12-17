@@ -55,6 +55,7 @@
       "Grinch",
       "Nikola"
     ],
-    "santa_start": "grid"
+    "santa_start": "grid",
+    "layout": "djedmraz"
   }
 }

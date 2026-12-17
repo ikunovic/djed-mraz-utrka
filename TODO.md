@@ -16,7 +16,7 @@
 - [ ] Velika vreća s poklonima na stražnjem dijelu saonica
 
 ## Od 17.12. (Ivan)
-- [ ] Iscrtkana ciljna linija na podu na 1500 m (LFS layout editor, objekt na stazi), da djeca vide cilj.
+- [x] Iscrtkana ciljna linija na 1500 m (17.12., layout BL1_djedmraz, tools/cilj-linija.mjs).
 - [ ] Mod SANTA SLEIGH 2026: najnoviji LFS Editor, EXPORT for UPLOAD, poslati na pregled (nacrt je spreman, Skin ID 39BABA). Multiplayer sa saonicama tek kad se objavi.
 - [ ] Na licu mjesta podesiti `race.santa_delay_s` (sada 20 s) prema tome kako djeca voze.
 - [x] Sučelje u igri: vrijeme, cilj, metri, usporedba s Djedom, zadnjih 10 s "Hajmo djedice…", rezultat.

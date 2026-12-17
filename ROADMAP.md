@@ -7,8 +7,8 @@ Plan je podijeljen u faze. Svaka stavka ima **kako** (prijedlog izvedbe) i **got
 ## Faza 1: prije eventa (19.12.2026.)
 | # | Stavka | Kako | Gotovo kad |
 |---|---|---|---|
-| 1.1 | **Težina Djeda na probi s djecom** | `config.json` → `race.santa_delay_s` (sada 17 s; manji broj = brži Djed). Mjerenje: 20 s čekanja = Djed za 88,9 s. | Dijete koje vozi mirno (oko 80–85 s) pobijedi Djeda, a "gurač" ga pobijedi s velikom razlikom. |
-| 1.2 | **Iscrtkana ciljna linija na 1500 m** | U LFS-u Shift+U, layout editor, na mjestu gdje auto ima 1500 m (vidi metre na TV-u) postaviti kredu ili čunjeve preko ceste. Spremiti layout i učitati ga s `/axload` u `TEST.bat`. | Djeca vide cilj na stazi, a linija se poklapa s "CILJ!" u aplikaciji (±10 m). |
+| 1.1 | **Težina Djeda na probi s djecom** | `config.json` → `race.santa_delay_s` (sada 17 s; manji broj = brži Djed). Mjerenje: 17 s = Djed za 85,7 s, 20 s = 88,9 s. Druga poluga: "Skill level" AI-ja u Single Player izborniku (sada BEGINNER). | Dijete koje vozi mirno (oko 80–85 s) pobijedi Djeda, a "gurač" ga pobijedi s velikom razlikom. |
+| 1.2 | ✅ **Iscrtkana ciljna linija na 1500 m** (17.12.) | `tools/cilj-linija.mjs --snimi` izmjeri točku (AI "Foto" od zelenog), `--postavi` stavi iscrtkanu traku krede (AXO_CHALK_LINE2 svakih 1,6 m) i dva čunja i spremi layout `BL1_djedmraz` (kopija u `lfs-host/`). LFS ga sam učita kad se odabere Blackwood. | Gotovo, provjereno snimkom iz zraka. |
 | 1.3 | **Čeka li runda Djeda nakon cilja** | Sada čeka (do 90 s) zbog razlike u sekundama. Brži red: `tick()` u `lib/round.mjs` završi rundu čim su djeca gotova, a razlika se pokaže u metrima (`gap_m`). | Odluka vlasnika. |
 | 1.4 | **Obrisati probne rezultate** | Operater: "Obriši cijelu ljestvicu…", potvrdi s DA. | Ljestvica je prazna na TV-u i webu. |
 

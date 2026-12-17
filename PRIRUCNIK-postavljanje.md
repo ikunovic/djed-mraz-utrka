@@ -107,7 +107,14 @@ AI **ne smije** upisivati lozinke, tražiti ih po mailu ni čitati terminal u ko
 - Ivan je vozio oko 66 km/h prosječno, što je oko 82 s do 1500 m.
 - Uz čekanje od 20 s Djed stiže za oko 85 s.
 
+## 8a. Ciljna linija na stazi
+- Layout `BL1_djedmraz` (kopija `lfs-host/BL1_djedmraz.lyt`; na drugom laptopu kopiraj u `D:\LFS\data\layout\`): iscrtkana traka krede preko ceste na 1500 m i čunj sa svake strane. LFS ga sam učita kad se odabere Blackwood (pamti zadnji layout).
+- Nova linija (druga staza ili cilj): `node tools/cilj-linija.mjs --admin X --snimi`, pa `--postavi` (opcije `--pomak`, `--sirina`, `--razmak`, `--kreda 4 --dva-reda` za punu dvostruku liniju).
+- ⚠️ **Ne šalji `/axload` odmah prije `/restart` usred utrke:** LFS 0.8D se srušio (17.12.). Layout učitavaj samo u izborniku ili ga pusti da se učita sam.
+- AXO_CHALK_LINE je ~6 m dug i leži poprijeko (spaja se u punu crtu); AXO_CHALK_LINE2 je ~4 m uzduž ceste (u razmacima daje iscrtkanu traku).
+
 ## 9. Zamke (riješene, ali pazi)
+- **START dok LFS nije u utrci** (izbornik Single Playera, nije kliknut GO) davao je lažni rezultat "0 m"; sada START javi grešku "Klikni GO".
 - **Ljudski auto na stazi blokira AI.** Prije runde ga prebaci u gledatelje (Shift+S ili `/spec`).
 - **`limiter.mjs --include-ai` je prepisivao Djedov hendikep.** Sada preskače AI s imenom "Mraz" ili "Santa". **AI za Djeda mora se zvati "Mraz"** (`/ai Mraz`).
 - **`IS_MTC` radi samo na hostu.** U Single Playeru limiter šalje lokalnu poruku.
