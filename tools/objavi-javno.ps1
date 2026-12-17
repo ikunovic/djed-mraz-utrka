@@ -16,7 +16,7 @@ git -C $Javni pull -q --ff-only
 
 # 1) obriši sve u javnoj kopiji osim .git, pa kopiraj praćene datoteke iz osobnog repoa
 Get-ChildItem -LiteralPath $Javni -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
-$files = git -C $src ls-files
+$files = git -C $src ls-files | Where-Object { $_ -notmatch '^lfs-mod/' -and $_ -notin @('POSTAVI-LAPTOP.md','postavi-laptop.bat') }   # mod i interne upute samo u rbkBrainShared
 foreach ($f in $files) {
   $from = Join-Path $src $f; if (-not (Test-Path -LiteralPath $from)) { continue }
   $to = Join-Path $Javni $f; New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
