@@ -1,0 +1,8 @@
+newmtl zlatna
+Kd 0.921 0.767 0.381
+map_Kd paleta.png
+
+newmtl guma
+Kd 0.128 0.128 0.128
+map_Kd paleta.png
+

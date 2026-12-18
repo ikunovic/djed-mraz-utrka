@@ -1,0 +1,60 @@
+newmtl crvena
+Kd 0.809 0.128 0.152
+map_Kd paleta.png
+
+newmtl tamnocrvena
+Kd 0.584 0.100 0.128
+map_Kd paleta.png
+
+newmtl zlatna
+Kd 0.921 0.767 0.381
+map_Kd paleta.png
+
+newmtl krzno
+Kd 0.964 0.964 0.955
+map_Kd paleta.png
+
+newmtl snijeg
+Kd 0.931 0.955 1.000
+map_Kd paleta.png
+
+newmtl zelena
+Kd 0.100 0.506 0.272
+map_Kd paleta.png
+
+newmtl drvo
+Kd 0.537 0.366 0.221
+map_Kd paleta.png
+
+newmtl vreca
+Kd 0.634 0.506 0.332
+map_Kd paleta.png
+
+newmtl uze
+Kd 0.809 0.722 0.537
+map_Kd paleta.png
+
+newmtl poklon_plavi
+Kd 0.190 0.424 0.827
+map_Kd paleta.png
+
+newmtl poklon_zuti
+Kd 0.955 0.827 0.152
+map_Kd paleta.png
+
+newmtl poklon_ljub
+Kd 0.626 0.248 0.767
+map_Kd paleta.png
+
+newmtl bobica
+Kd 0.906 0.000 0.100
+map_Kd paleta.png
+
+newmtl papir
+Kd 0.945 0.926 0.854
+map_Kd paleta.png
+
+newmtl tinta
+Kd 0.152 0.221 0.537
+map_Kd paleta.png
+

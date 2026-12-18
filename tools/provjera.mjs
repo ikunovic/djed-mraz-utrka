@@ -32,6 +32,13 @@ else {
   fs.existsSync(path.join(lfsDir, 'mods', 'vehicles', 'SANTA SLEIGH', 'SANTA SLEIGH.veh')) ? ok('saonice (mod SANTA SLEIGH)')
     : bad('nema moda saonica', 'pokreni postavi-laptop.bat (kopira lfs-mod\\mods u LFS\\mods)');
   const lfsCfg = (() => { try { return fs.readFileSync(path.join(lfsDir, 'cfg.txt'), 'utf8'); } catch { return ''; } })();
+  const ver = (() => { try { return (fs.readFileSync(path.join(lfsDir, 'deb.log'), 'utf8').match(/LFS: (\S+)/) || [])[1]; } catch { return null; } })();
+  if (ver) (/^0\.([89]|\d{2})/.test(ver) ? ok(`LFS verzija ${ver}`) : bad(`LFS verzija ${ver} je prestara (testirano na 0.8D)`, 'ažuriraj LFS na najnoviju (https://www.lfs.net/downloads), pa ponovno postavi-laptop.bat'));
+  const mf = (lfsCfg.match(/^Mod Filters (.+)$/m) || [])[1];
+  if (mf && mf.trim().split(/\s+/)[3] !== '0') warn(`filter modova u LFS-u skriva dio modova (Mod Filters ${mf.trim()})`, 'zatvori LFS i u cfg.txt postavi: Mod Filters 00003fff 0f 03 0 0 (ili u odabiru auta isključi filter)');
+  if (lfsCfg && !/^Selected Car SANTA SLEIGH/m.test(lfsCfg)) warn('u LFS-u nisu odabrane saonice', 'u Garaži odaberi SANTA SLEIGH, ili zatvori LFS i u cfg.txt postavi redak: Selected Car SANTA SLEIGH');
+  const drv = (() => { try { return fs.readFileSync(path.join(lfsDir, 'data', 'misc', 'drv.nam'), 'latin1'); } catch { return ''; } })();
+  if (drv && !['Mraz', 'Grinch', 'Nikola'].every(n => drv.includes(n))) warn('LFS ne zna AI imena Mraz, Grinch, Nikola', 'u LFS-u dodaj AI vozače s tim imenima (ili alat ai-imena s drugog laptopa)');
   if (!lfsCfg) warn('LFS još nije pokrenut ni jednom (nema cfg.txt)', 'pokreni LFS, prijavi se lfs.net računom s licencom S3 (lozinku upisuje Ivan)');
 }
 

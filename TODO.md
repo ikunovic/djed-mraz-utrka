@@ -11,9 +11,9 @@
 ## Utrka
 - [ ] Ograničenje brzine (50 % nije dovoljno za 60/90 km/h)
 - [ ] Ciljevi po razini (sada svi 1400 m)
-- [ ] Multiplayer host s dva laptopa (lokalni test mod vjerojatno radi samo u Single Playeru)
+- [ ] Multiplayer host s dva laptopa. Lokalni test mod radi samo u Single Playeru: na hostu se mod dijeli samo preko lfs.net. Prvi mod računa ide na pregled prije objave, a tek onda ga host s "Allow unapproved mods" može koristiti (17.12.: nacrt SANTA SLEIGH 2026 na lfs.net još nije poslan, odgovora nema).
 - [ ] Tipke za reset i rikverc na volanu
-- [ ] Velika vreća s poklonima na stražnjem dijelu saonica
+- [x] Velika vreća s poklonima na stražnjem dijelu saonica: novi model iz Blendera vozi u LFS-u od 17.12. (još siv, boje preko mapiranja u Modelleru)
 
 ## Od 17.12. (Ivan)
 - [x] Iscrtkana ciljna linija na 1500 m (17.12., layout BL1_djedmraz, tools/cilj-linija.mjs).
@@ -23,9 +23,9 @@
 - [x] Pravila: cilj 1500 m, tko prvi, stotinke, 90 s limit, udarac u Djeda = poništeno; START restartira utrku i sat kreće na zeleno.
 
 ## Izgled saonica (17.12., Ivan) — ako se stigne večeras/sutra, NAKON tuninga vožnje
-1. **Skin iznutra:** nešto božićno u kokpitu, porukice, npr. pisma djece Djedu Mrazu kao da se vide iznutra.
-2. **Skin izvana:** božićne boje (crvena, malo bijele i zelene); oblik može podsjećati na sportski auto (Ferrari-stil saonice, bez marki/logotipa — pravilo lfs.net 4.1); efekt snijega ili slično.
-3. **Model:** kotače raširiti izvan "šina" (skija) po kojima saonice kao klize; saonice spustiti malo niže da su sportskije (ako model/Editor dopušta). Vjerojatno zadnji update modela.
+1. **Skin iznutra:** nešto božićno u kokpitu, porukice, npr. pisma djece Djedu Mrazu kao da se vide iznutra. → *17.12.: napravljeno u Blenderu (`model/blender`), čeka uvoz u LFS Editor.*
+2. **Skin izvana:** božićne boje (crvena, malo bijele i zelene); oblik može podsjećati na sportski auto (Ferrari-stil saonice, bez marki/logotipa — pravilo lfs.net 4.1); efekt snijega ili slično. → *17.12.: napravljeno u Blenderu (`model/blender`), čeka uvoz u LFS Editor.*
+3. **Model:** kotače raširiti izvan "šina" (skija) po kojima saonice kao klize; saonice spustiti malo niže da su sportskije (ako model/Editor dopušta). Vjerojatno zadnji update modela. → *17.12.: napravljeno u Blenderu (`model/blender`), čeka uvoz u LFS Editor.*
 4. **Vozač:** bez kacige (da se vidi Djed) ili kaciga u Djedovim bojama (+ brada, vidi gore).
 5. **Odijelo vozača:** custom boje, ili barem crveno.
 
