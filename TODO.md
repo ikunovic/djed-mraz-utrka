@@ -8,7 +8,8 @@ Ericsson utrka je danas 10-14 h. Napraviti redom, svaku stavku probati jednom vo
 2. [ ] **Maknuti ograničenje od 90 km/h.** Limiter (`limiter-config.json`, razina 2 "do 90 km/h") za utrku ne smije kočiti; ako se pokreće `npm run limiter` / `pokreni-ogranicenje.bat`, ili ga ne pokretati ili staviti razinu `off`. Provjeriti da ni `intake_restriction_pct` u `config.json` ne guši previše.
 3. [ ] **Djed Mraz kreće samo 5 s kasnije** (sada `race.santa_delay_s` = 17). Postaviti na 5 i probati.
 4. [ ] **Djedov AI po težini** iz izbornika razina: Lakša = beginner AI, Srednja = jači, Teška = najjači. Ako LFS dopušta razinu AI-ja po vozaču (Shift+A / AI skill), vezati je uz `levels` u `config.json`; ako ne, zapisati što se može.
-5. [ ] Nakon promjena: `npm test`, jedna probna utrka na svakoj razini, rezultat ukratko u `ISPITIVANJE-rezultati.md`, commit i push.
+5. [ ] **Ime na ekranu:** čim krene utrka, u igri i na live displayu piše ime djeteta koje vozi. Prije starta live display pokazuje tko je SLJEDEĆI i na kojem laptopu (Mlađi = laptop 1, Stariji = laptop 2), da se dijete pripremi. Web već ima red čekanja po laptopu (operater → "▶ Na stazu" šalje ime laptopu kao naredbu `name`; javni GET vraća `queues` i `labels`), pa lokalni display može čitati isto ili prikazati ime iz naredbe `name` odmah po primitku.
+6. [ ] Nakon promjena: `npm test`, jedna probna utrka na svakoj razini, rezultat ukratko u `ISPITIVANJE-rezultati.md`, commit i push.
 
 Na licu mjesta (oko 9 h) Ivan radi update na laptopima postaja (pull + pokretanje); oprema (držač, natpisi, okviri, majice) nije zadatak ovog repoa.
 
