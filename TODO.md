@@ -2,6 +2,16 @@
 
 > Sređeni plan s prijedlozima izvedbe je u [ROADMAP.md](ROADMAP.md). Ovo je radna bilješka.
 
+## 🔴 DAN D, subota 19.12. (Ivan, jutro): napraviti DOMA prije polaska (~8:30), na Ivanovom laptopu
+Ericsson utrka je danas 10-14 h. Napraviti redom, svaku stavku probati jednom vožnjom pa commit:
+1. [ ] **Mjenjač:** auto ne smije ostati samo u 1. brzini. Provjeriti `assist.json` (`gearbox` po profilu) i postavke u LFS-u; za djecu automatski mjenjač koji stvarno mijenja brzine.
+2. [ ] **Maknuti ograničenje od 90 km/h.** Limiter (`limiter-config.json`, razina 2 "do 90 km/h") za utrku ne smije kočiti; ako se pokreće `npm run limiter` / `pokreni-ogranicenje.bat`, ili ga ne pokretati ili staviti razinu `off`. Provjeriti da ni `intake_restriction_pct` u `config.json` ne guši previše.
+3. [ ] **Djed Mraz kreće samo 5 s kasnije** (sada `race.santa_delay_s` = 17). Postaviti na 5 i probati.
+4. [ ] **Djedov AI po težini** iz izbornika razina: Lakša = beginner AI, Srednja = jači, Teška = najjači. Ako LFS dopušta razinu AI-ja po vozaču (Shift+A / AI skill), vezati je uz `levels` u `config.json`; ako ne, zapisati što se može.
+5. [ ] Nakon promjena: `npm test`, jedna probna utrka na svakoj razini, rezultat ukratko u `ISPITIVANJE-rezultati.md`, commit i push.
+
+Na licu mjesta (oko 9 h) Ivan radi update na laptopima postaja (pull + pokretanje); oprema (držač, natpisi, okviri, majice) nije zadatak ovog repoa.
+
 ## Saonice (mod "SANTA SLEIGH")
 - [x] Pogled iz kokpita: vozač podignut (Driver UP 0,268 m), cesta se vidi; provjereno u 0.8D
 - [ ] Boje / tekstura (sada bijelo-sivo); tekstura `sleigh_tex_2048.jpg`
