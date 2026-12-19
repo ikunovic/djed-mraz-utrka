@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Limiter, kmhFromMci, MAX_RESTRICTION } from '../lib/limiter.mjs';
 import fs from 'node:fs';
-const cfg = JSON.parse(fs.readFileSync(new URL('../limiter-config.json', import.meta.url), 'utf8'));
+// regulator se testira na vlastitoj postavci s granicama 60/90/130 (prava limiter-config.json od 19.12. nema granicu brzine)
+const cfg = JSON.parse(fs.readFileSync(new URL('./limiter-config-regulator.json', import.meta.url), 'utf8'));
+const live = JSON.parse(fs.readFileSync(new URL('../limiter-config.json', import.meta.url), 'utf8'));
+test('prava postavka: nema granice brzine, ljudi stalno na 50 %', () => {
+  for (const k of ['1', '2', '3']) { assert.equal(live.levels[k].max_kmh, null); assert.equal(live.levels[k].base_restriction_pct, 50); }
+  const L = new Limiter(live); L.addPlayer(1, 'Dijete'); L.update(1, 140, 0); assert.equal(L.pending()[0].restriction, 50);
+});
 
 // grubi model: brzina teži prema FREE*(1 - r/70)
 function simulate(lim, plid, seconds, free = 150) {

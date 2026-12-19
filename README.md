@@ -1,5 +1,8 @@
 # 🎅🛷 Djed Mraz utrka (Live for Speed)
 
+> **Stanje 19.12.2026. (vrijedi ispred starijeg teksta ispod):** nema granice brzine, svi ljudski auti stalno na 50 % snage; Djed kreće u isto vrijeme kao svi (zadnji na startu); težina mijenja samo jačinu Djedovog auta. Update laptopa: [UPDATE-LAPTOPA.md](UPDATE-LAPTOPA.md).
+
+
 **© 2026 roboZebra & Robokacija. Sva prava pridržana** (vidi [LICENSE](LICENSE)).
 
 Stanica "Utrka s Djedom Mrazom" za božićni event: dijete vozi saonice Djeda Mraza u Live for Speedu i utrkuje se s **Djedom Mrazom (AI)**, uz **Grincha** i **Nikolu** (AI) u mini utrci.

@@ -12,7 +12,7 @@
     "mladi": {
       "label": "Mlađi (detaljna pomoć)",
       "gearbox": "auto",
-      "start_view": "outside",
+      "start_view": "cockpit",
       "hints": ["gas", "brake", "reset"],
       "steps": [
         { "icon": "seat",    "title": "Sjedni udobno",   "text": "Edukator ti namjesti sjedalo i produžetke za pedale. Stopala moraju sama doseći gas i kočnicu." },
@@ -28,7 +28,7 @@
     "srednji": {
       "label": "Srednji",
       "gearbox": "auto",
-      "start_view": "outside",
+      "start_view": "cockpit",
       "hints": ["reset"],
       "steps": [
         { "icon": "gas",     "title": "Gas i kočnica",    "text": "Gas: {gas}. Kočnica: {brake}." },
@@ -39,11 +39,11 @@
     },
     "stariji": {
       "label": "Stariji (kratke upute)",
-      "gearbox": "manual",
+      "gearbox": "auto",
       "start_view": "cockpit",
       "hints": [],
       "steps": [
-        { "icon": "gear",    "title": "Mjenjač",          "text": "Viši stupanj: {gear_up}. Niži: {gear_down}. Rikverc: {reverse}." },
+        { "icon": "gear",    "title": "Mjenjač",          "text": "Mjenjač je automatski. Rikverc: {reverse}." },
         { "icon": "reset",   "title": "Reset",            "text": "{reset}" },
         { "icon": "goal",    "title": "Cilj",             "text": "{duration_hint}" }
       ]

@@ -59,9 +59,25 @@ na serveru (izvan repoa). Deploy kopira mapu `apps/`, pa podaci namjerno nisu u 
 
 ## Kako dodati novog klijenta (npr. drugu stanicu ili ekran)
 - **Samo čita:** `GET api.php` svakih 2-10 s, prikaži `board` i `live`. Ključ ne treba.
-- **Piše:** treba ključ stanice. Pazi: POST ljestvice **zamjenjuje** sve, pa dvije stanice ne smiju slati svaka svoju
-  ljestvicu. Za dvije stanice treba prvo dodati polje `station` i spajati na serveru (nije napravljeno).
+- **Piše:** treba ključ stanice. Od v3 svaki POST nosi `station` (1 ili 2, iz `lokalno-traka.txt`), pa svaka stanica
+  zamjenjuje samo svoju ljestvicu, a GET ih spaja (najbolja vožnja po nadimku). `lives` = vožnje uživo svih stanica.
+
+## Upravljanje s weba (v3)
+Stranica https://staging.robokacija.hr/apps/ericsson/operator.html (bilo koji uređaj). Prijava: lozinka operatera
+(`OP_SHA256` u `api.php`; prazno = isti ključ kao stanica).
+- Operater: `POST {op, stations:1}` → stanje obje stanice (`online` ako se laptop javio u zadnjih 8 s).
+  `POST {op, cmd:{station, action:"name"|"start"|"stop"|"new"|"prepare"|"level", name?, level?}}` → red naredbi (zadnjih 20).
+- Laptop: `POST {key, station, poll:{ack, state}}` svake 1,5 s → spremi stanje, vrati naredbe s `seq > ack`.
+  `ack:-1` (laptop tek upaljen) ne vraća stare naredbe. Isključi s `"web": { "remote": false }`.
+- Retci tablice: 1/2 stari (v2), 10+N ljestvica, 20+N uživo, 30+N naredbe, 40+N stanje laptopa N.
+- Lokalni test bez staginga: PHP + SQLite (`ERICSSON_DB_CONFIG` → datoteka s `$DB_DSN = "sqlite:..."`), `php -S`, server s
+  `--web-url http://127.0.0.1:8090/apps/ericsson/api.php --web-key-file <testni ključ>`.
 
 ## Na produkciju
 Staging ide na `prijava.robokacija.hr` samo kroz `promote.php` (vidi CLAUDE.md u `ikunovic/robokacija`).
 Tada promijeni `web.url` u `config.json` i QR kod (`qr/`).
+
+## Dodano 18.12.2026. (objavljeno na staging)
+- **Uparivanje laptopa:** operater `{op, pair:1}` → kod od 6 brojeva (10 min, jednom, najviše 5 pokušaja); laptop `{pair:"123456"}` (bez `key`) → `{ok, key}`. Alat: `node tools/upari.mjs <kod>` zapiše `lokalno-web-kljuc.txt`.
+- **Red čekanja po stanici:** operater `{op, queue:{station, action, name?, idx?}}`, `action` = `add` (više imena odvojenih zarezom) | `remove` | `up` | `clear` | `take` (to dijete ide na stazu = naredba `name` laptopu). `{op, stations:1}` vraća i `queue` za svaku stanicu. Javni GET vraća `queues` (prvih 5 nadimaka po stanici), a zaslon (`index.html`) pokazuje "⏭ Sljedeći na redu".
+- Na operater stranici "Sljedeće dijete" sam upiše prvog iz reda na stazu.

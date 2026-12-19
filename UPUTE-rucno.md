@@ -1,5 +1,8 @@
 # Djed Mraz utrka — ručne upute (bez AI-a)
 
+> **Stanje 19.12.2026. (vrijedi ispred starijeg teksta ispod):** nema granice brzine, svi ljudski auti stalno na 50 % snage; Djed kreće u isto vrijeme kao svi (zadnji na startu); težina mijenja samo jačinu Djedovog auta. Update laptopa: [UPDATE-LAPTOPA.md](UPDATE-LAPTOPA.md).
+
+
 Ovo su upute za ono što radi čovjek na laptopu. Pisane su opisno, korak po korak. Slike su u Drive mapi "slike".
 
 ## Prije eventa (dan ranije)

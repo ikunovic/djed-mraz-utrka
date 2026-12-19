@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Operater · Utrka s Djedom Mrazom</title>
+<style>
+  :root { --bg:#0b1d3a; --card:#13294f; --line:#24406f; --text:#eef3ff; --mute:#9fb3d9; --gold:#ffd166; --green:#5fd38d; --red:#e5383b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:4px 0 2px; } .sub { color:var(--mute); font-size:14px; margin-bottom:14px; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); }
+  .card { background:var(--card); border-radius:16px; padding:16px; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .head h2 { margin:0; font-size:20px; }
+  .pill { font-size:13px; padding:3px 10px; border-radius:20px; background:var(--line); color:var(--mute); white-space:nowrap; }
+  .pill.on { background:#1d5b3a; color:#c9f5da; } .pill.off { background:#5b1d24; color:#ffd5d8; }
+  .meta { color:var(--mute); font-size:14px; margin:8px 0 12px; min-height:20px; }
+  label { display:block; font-size:14px; color:var(--mute); margin:10px 0 4px; }
+  .row { display:flex; gap:8px; }
+  input, select { flex:1; min-width:0; font:inherit; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0d2244; color:var(--text); }
+  button { font:inherit; font-weight:700; padding:12px 14px; border:0; border-radius:10px; background:var(--line); color:var(--text); cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  .go { background:var(--green); color:#062513; font-size:20px; width:100%; margin-top:12px; padding:16px; }
+  .stop { background:var(--red); }
+  .btns { display:flex; gap:8px; margin-top:8px; } .btns button { flex:1; }
+  .big { font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:12px; }
+  .big small { font-size:15px; color:var(--mute); font-weight:400; }
+  .msg { font-size:14px; margin-top:8px; min-height:18px; } .msg.err { color:#ffb3b5; } .msg.ok { color:#c9f5da; }
+  #login { max-width:420px; } #app[hidden], #login[hidden] { display:none; }
+  a { color:var(--gold); }
+  footer { color:var(--mute); font-size:12px; text-align:center; margin-top:18px; }
+.queue{margin-top:12px;border-top:1px dashed #ffffff33;padding-top:10px}
+.ql{margin:6px 0;padding-left:22px}.ql li{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0}
+.ql li.qe{display:block;opacity:.7;list-style:none;margin-left:-22px}.qb{display:flex;gap:4px}.qb button{padding:4px 10px;min-height:36px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎅 Operater · Utrka s Djedom Mrazom</h1>
+  <div class="sub">Upravljanje oba laptopa s bilo kojeg uređaja · <a href="./" target="_blank">ljestvica</a></div>
+
+  <div id="login" class="card">
+    <label for="pw">Lozinka operatera (ključ iz password managera)</label>
+    <div class="row"><input id="pw" type="password" autocomplete="current-password"><button id="in">Uđi</button></div>
+    <div id="lmsg" class="msg err"></div>
+    <div class="meta">Lozinka ostaje samo na ovom uređaju. Na tuđem uređaju poslije klikni "Odjava".</div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="grid" id="st"></div>
+    <div class="card" id="pairCard">
+      <div class="head"><h2>🔗 Upari laptop</h2></div>
+      <div class="meta">Za novi laptop bez ključa. Klikni, pa na laptopu pokreni <code>node tools\upari.mjs KOD</code>. Kod vrijedi 10 minuta i radi samo jednom; za drugi laptop napravi novi.</div>
+      <button id="pairBtn">Napravi kod</button>
+      <div class="big" id="pairCode"></div>
+      <div class="msg" id="pairMsg"></div>
+    </div>
+    <footer>Laptop javlja stanje svakih 1,5 s; naredba stiže do laptopa za 1 do 3 s. · <a href="#" id="out">Odjava</a></footer>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const KEYNAME = 'ericsson-operater';
+let pw = localStorage.getItem(KEYNAME) || '', built = false, timer = null;
+const msgs = {};
+
+async function post(body) {
+  const r = await fetch('api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: pw, ...body }), cache: 'no-store' });
+  const j = await r.json().catch(() => ({ ok: false, error: 'Server nije odgovorio (' + r.status + ').' }));
+  if (r.status === 403) { logout('Kriva lozinka.'); throw new Error('403'); }
+  return j;
+}
+function logout(m) { pw = ''; localStorage.removeItem(KEYNAME); clearInterval(timer); $('app').hidden = true; $('login').hidden = false; $('lmsg').textContent = m || ''; }
+async function login() {
+  pw = $('pw').value.trim(); if (!pw) return;
+  try { const j = await post({ stations: 1 }); if (j.ok) { localStorage.setItem(KEYNAME, pw); start(); } else $('lmsg').textContent = j.error || 'Greška.'; }
+  catch (e) { if (e.message !== '403') $('lmsg').textContent = 'Nema veze sa serverom.'; }
+}
+$('in').onclick = login; $('pw').onkeydown = (e) => { if (e.key === 'Enter') login(); };
+$('out').onclick = (e) => { e.preventDefault(); logout(''); };
+
+let pairTimer = null;
+$('pairBtn').onclick = async () => {
+  const m = $('pairMsg'); m.className = 'msg'; m.textContent = 'Radim kod…';
+  try {
+    const j = await post({ pair: 1 });
+    if (!j.ok) { m.className = 'msg err'; m.textContent = j.error || 'Greška.'; return; }
+    const end = Date.now() + j.valid_s * 1000;
+    $('pairCode').textContent = j.code.slice(0, 3) + ' ' + j.code.slice(3);
+    clearInterval(pairTimer);
+    const left = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      m.className = 'msg ok'; m.textContent = s ? 'Na laptopu: node tools\\upari.mjs ' + j.code + ' · vrijedi još ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : 'Kod je istekao. Napravi novi.';
+      if (!s) { clearInterval(pairTimer); $('pairCode').textContent = ''; } };
+    left(); pairTimer = setInterval(left, 1000);
+  } catch (e) { if (e.message !== '403') { m.className = 'msg err'; m.textContent = 'Nema veze sa serverom.'; } }
+};
+function build() {
+  $('st').innerHTML = [1, 2].map((s) => `
+  <div class="card" id="c${s}">
+    <div class="head"><h2>Igrač ${s}</h2><span class="pill" id="on${s}">…</span></div>
+    <div class="meta" id="m${s}">Laptop ${s}</div>
+    <label for="n${s}">Nadimak djeteta (bez prezimena)</label>
+    <div class="row"><input id="n${s}" maxlength="16" placeholder="npr. Lana" autocomplete="off"><button id="u${s}">Upiši</button></div>
+    <label for="l${s}">Razina</label>
+    <select id="l${s}"></select>
+    <button class="go" id="g${s}">START</button>
+    <div class="btns"><button class="stop" id="x${s}">Prekini</button><button id="w${s}">Sljedeće dijete</button><button id="p${s}">Pripremi LFS</button></div>
+    <div class="big" id="b${s}"></div>
+    <div class="msg" id="r${s}"></div>
+    <div class="queue">
+      <label for="qn${s}">⏭ Red čekanja (vidi se na zaslonu)</label>
+      <div class="row"><input id="qn${s}" maxlength="200" placeholder="Ime ili više imena: Ana, Luka" autocomplete="off"><button id="qa${s}">＋ Dodaj</button></div>
+      <ol class="ql" id="ql${s}"></ol>
+      <div class="btns"><button id="qc${s}">Očisti red</button></div>
+    </div>
+  </div>`).join('');
+  for (const s of [1, 2]) {
+    const send = async (action, extra = {}, okText = 'Poslano laptopu…') => {
+      const r = $('r' + s); r.className = 'msg'; r.textContent = 'Šaljem…';
+      try { const j = await post({ cmd: { station: s, action, ...extra } }); r.className = 'msg ' + (j.ok ? 'ok' : 'err'); r.textContent = j.ok ? okText : (j.error || 'Greška.'); msgs[s] = Date.now(); }
+      catch (e) { if (e.message !== '403') { r.className = 'msg err'; r.textContent = 'Nema veze sa serverom.'; } }
+    };
+    $('u' + s).onclick = () => send('name', { name: $('n' + s).value.trim() }, 'Nadimak poslan.');
+    $('n' + s).onkeydown = (e) => { if (e.key === 'Enter') $('u' + s).click(); };
+    $('g' + s).onclick = () => send('start', {}, 'START poslan. Ako LFS nije spreman, laptop ga prvo pripremi (~30 s).');
+    $('x' + s).onclick = () => send('stop', {}, 'Prekid poslan.');
+    $('w' + s).onclick = async () => { await send('new', {}, 'Spremno za sljedeće dijete.'); if ((queues[s] || []).length) qsend(s, 'take', { idx: 0 }); };
+    $('qa' + s).onclick = () => { const v = $('qn' + s).value.trim(); if (v) qsend(s, 'add', { name: v }).then(() => { $('qn' + s).value = ''; }); };
+    $('qn' + s).onkeydown = (e) => { if (e.key === 'Enter') $('qa' + s).click(); };
+    $('qc' + s).onclick = () => { if ((queues[s] || []).length && confirmClear(s)) qsend(s, 'clear'); };
+    $('ql' + s).onclick = (e) => { const b = e.target.closest('button[data-a]'); if (b) qsend(s, b.dataset.a, { idx: +b.dataset.i }); };
+    $('p' + s).onclick = () => send('prepare', {}, 'Priprema LFS-a poslana (~30 s).');
+    $('l' + s).onchange = () => send('level', { level: $('l' + s).value }, 'Razina poslana.');
+  }
+  built = true;
+}
+const queues = {}, clearArm = {};
+function confirmClear(s) { if (clearArm[s] && Date.now() - clearArm[s] < 3000) { clearArm[s] = 0; return true; } clearArm[s] = Date.now(); $('qc' + s).textContent = 'Klikni opet za brisanje'; setTimeout(() => { $('qc' + s).textContent = 'Očisti red'; }, 3000); return false; }
+function renderQueue(s, list, busy) {
+  queues[s] = list;
+  const html = list.length ? list.map((n, i) => `<li><span>${esc(n)}</span><span class="qb">${i === 0 ? `<button data-a="take" data-i="0" ${busy ? 'disabled' : ''} title="Upiši na stazu">▶ Na stazu</button>` : `<button data-a="up" data-i="${i}" title="Gore">↑</button>`}<button data-a="remove" data-i="${i}" title="Makni">✕</button></span></li>`).join('') : '<li class="qe">Red je prazan.</li>';
+  const el = $('ql' + s); if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+}
+async function qsend(s, action, extra = {}) {
+  const r = $('r' + s);
+  try { const j = await post({ queue: { station: s, action, ...extra } }); if (j.ok) { renderQueue(s, j.queue, false); if (j.sent) { r.className = 'msg ok'; r.textContent = j.sent + ' upisan/a na stazu.'; msgs[s] = Date.now(); $('n' + s).value = j.sent; } } else { r.className = 'msg err'; r.textContent = j.error || 'Greška.'; } }
+  catch (e) { if (e.message !== '403') { r.className = 'msg err'; r.textContent = 'Nema veze sa serverom.'; } }
+}
+const phaseText = { idle: 'Čeka', countdown: 'Odbrojavanje', running: 'Vozi', finished: 'Kraj runde' };
+function render(list) {
+  if (!built) build();
+  for (const x of list) {
+    const s = x.station, S = x.state || {}, on = x.online;
+    $('on' + s).className = 'pill ' + (on ? 'on' : 'off');
+    $('on' + s).textContent = on ? 'laptop spojen' : (x.seen ? 'laptop nije spojen' : 'laptop se još nije javio');
+    const lane = S.lane || {}, busy = S.phase === 'countdown' || S.phase === 'running', prep = S.prep || {};
+    $('m' + s).textContent = !on ? 'Pokreni dan-D.bat na laptopu ' + s + ' (treba internet i ključ).'
+      : [S.lfs ? (S.race ? 'LFS: utrka vozi' : 'LFS: u izborniku') : 'LFS nije spojen', S.car ? 'auto: ' + S.car : '',
+         prep.running ? 'pripremam LFS…' : (prep.ok === false ? 'priprema nije uspjela' : '')].filter(Boolean).join(' · ');
+    const inp = $('n' + s);
+    if (document.activeElement !== inp && !(msgs[s] && Date.now() - msgs[s] < 4000)) inp.value = lane.name || '';
+    const sel = $('l' + s), lv = S.levels || {};
+    const opts = Object.entries(lv).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
+    if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; }
+    if (document.activeElement !== sel && S.level) sel.value = S.level;
+    $('g' + s).disabled = !on || busy || prep.running || !lane.name;
+    $('x' + s).disabled = !on || !busy; $('w' + s).disabled = !on || S.phase !== 'finished';
+    $('p' + s).disabled = !on || busy || prep.running; $('u' + s).disabled = !on || busy; sel.disabled = !on || busy;
+    $('b' + s).innerHTML = !on ? '' : S.phase === 'idle' ? `<small>${lane.name ? esc(lane.name) + ' je spreman/na. Klikni START.' : 'Upiši nadimak.'}</small>`
+      : `${lane.distance_m || 0} m <small>${phaseText[S.phase] || ''}${busy ? ' · još ' + (S.time_left_s || 0) + ' s · 🎅 ' + (S.santa_m || 0) + ' m' : ''}${lane.time_s ? ' · ' + String(lane.time_s.toFixed(2)).replace('.', ',') + ' s' : ''}${lane.failed === 'udarac' ? ' · udarac' : ''}${lane.beat_santa ? ' · 🎁 pobijedio/la Djeda' : ''}</small>`;
+    renderQueue(s, x.queue || [], busy);
+    if (S.error && !(msgs[s] && Date.now() - msgs[s] < 4000)) { $('r' + s).className = 'msg err'; $('r' + s).textContent = 'Laptop javlja: ' + S.error; }
+  }
+}
+async function tick() {
+  try { const j = await post({ stations: 1 }); if (j.ok) render(j.stations); } catch {}
+}
+function start() { $('login').hidden = true; $('app').hidden = false; tick(); clearInterval(timer); timer = setInterval(tick, 1500); }
+if (pw) start();
+</script>
+</body>
+</html>

@@ -1,5 +1,8 @@
 # Ograničenje vožnje (serverski dio): upute korak po korak
 
+> **Stanje 19.12.2026. (vrijedi ispred starijeg teksta ispod):** nema granice brzine, svi ljudski auti stalno na 50 % snage; Djed kreće u isto vrijeme kao svi (zadnji na startu); težina mijenja samo jačinu Djedovog auta. Update laptopa: [UPDATE-LAPTOPA.md](UPDATE-LAPTOPA.md).
+
+
 Što radi: mali program uz tvoj LFS host pazi na brzinu svakog auta i drži je ispod limita razine (mlađi 60, srednji 90, stariji 130 km/h). LFS nema "tvrdi" limit brzine, pa program mjeri brzinu 10 puta u sekundi i podiže ili spušta ograničenje snage motora (InSim paket IS_PLH). Autu koji prelazi limit šalje poruku "Polako! Limit je 90 km/h". Razinu mijenjaš tipkanjem u LFS chatu.
 
 Nisam mogla probati s pravim LFS-om, samo s lažnim (simulacija). Prva stvarna proba je zato dio uputa (korak 6).

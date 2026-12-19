@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import './lib/insim-compat.mjs';
 import { InSim } from 'node-insim';
 import { PacketType, IS_PLH, IS_TINY, TinyType, PlayerHCap, PlayerHCapFlags, InSimFlags, StateFlags } from 'node-insim/packets';
 import { Limiter, kmhFromMci } from './lib/limiter.mjs';

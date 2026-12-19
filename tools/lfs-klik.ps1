@@ -36,6 +36,8 @@ public static class W {
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   public static IntPtr Find(string t) {
     IntPtr found = IntPtr.Zero;
     EnumWindows((h, p) => { var sb = new StringBuilder(256); GetWindowText(h, sb, 256);
@@ -47,6 +49,7 @@ public static class W {
 [W]::SetProcessDPIAware() | Out-Null
 $h = [W]::Find($Title)
 if ($h -eq [IntPtr]::Zero) { Write-Output "Nema prozora '$Title'"; exit 1 }
+if ([W]::IsIconic($h)) { [W]::ShowWindow($h, 9) | Out-Null; Start-Sleep -Milliseconds 800 }   # minimiziran prozor ima klijent 0x0: vrati ga (SW_RESTORE)
 $r = New-Object W+RECT; [W]::GetClientRect($h, [ref]$r) | Out-Null
 $cx = [int]($X * $r.R); $cy = [int]($Y * $r.B)
 $p = New-Object W+POINT; $p.X = $cx; $p.Y = $cy; [W]::ClientToScreen($h, [ref]$p) | Out-Null

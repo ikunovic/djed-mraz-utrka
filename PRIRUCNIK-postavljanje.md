@@ -1,5 +1,8 @@
 # Djed Mraz utrka (LFS) — sažetak postavljanja
 
+> **Stanje 19.12.2026. (vrijedi ispred starijeg teksta ispod):** nema granice brzine, svi ljudski auti stalno na 50 % snage; Djed kreće u isto vrijeme kao svi (zadnji na startu); težina mijenja samo jačinu Djedovog auta. Update laptopa: [UPDATE-LAPTOPA.md](UPDATE-LAPTOPA.md).
+
+
 Sažetak za ponovno postavljanje bez novog istraživanja, za AI i za tehniku. Stanje je od 17.12.2026., provjereno na Ivanovom laptopu (Windows 11).
 Kod: osobni (privatni) repo `ikunovic/Digital-brain-rbk`, grana `claude/robokacija-digital-brain-m2g3mx`, mapa `projekti/djed-mraz-utrka/` (izvor istine). Javna kopija: `ikunovic/djed-mraz-utrka`, osvježava se s `tools/objavi-javno.ps1`.
 

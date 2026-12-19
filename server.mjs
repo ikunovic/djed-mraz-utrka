@@ -1,9 +1,11 @@
 // Djed Mraz utrka: spaja se na Live for Speed (InSim), mjeri metre u 90 s i poslužuje stranice za TV i operatera.
 import http from 'node:http';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createLfsUi } from './lib/lfs-ui.mjs';
+import './lib/insim-compat.mjs';
 import { InSim } from 'node-insim';
 import { PacketType, IS_PLH, IS_TINY, IS_SCC, IS_JRR, JRRAction, ObjectInfo, TinyType, PlayerHCap, PlayerHCapFlags, InSimFlags } from 'node-insim/packets';
 import {
@@ -37,10 +39,17 @@ function resolveAssist(level) {
     hints: p.hints.map(k => ({ icon: k, label: k === 'reset' ? 'RESET' : k === 'gas' ? 'GAS' : 'KOČNICA', text: fill('{' + k + '}') })),
   };
 }
+// Koja traka je dijete za OVIM laptopom (1 ili 2): lokalno-traka.txt (jedan broj, nije u gitu) ili --traka N. Drugi laptop upiše 2.
+const readLocalLane = () => { try { return fs.readFileSync(path.join(here, 'lokalno-traka.txt'), 'utf8').trim(); } catch { return ''; } };
+const localLaneIdx = Math.max(0, (parseInt(argVal('--traka') ?? readLocalLane(), 10) || 1) - 1);
+// ljudski auto ovog računala (u Single Playeru i na hostu lokalni igrač ima UCID 0)
+const localHuman = () => [...players.values()].find(p => !p.ai && p.ucid === 0) || null;
 function applyStartView() {
   const a = resolveAssist(round.level);
   const cam = a.start_view === 'cockpit' ? 3 : 0;      // VIEW_DRIVER : VIEW_FOLLOW (djeluje samo na računalu koje je spojeno na InSim)
-  for (const l of round.lanes) if (l.plid != null && l.name) { try { inSim.send(new IS_SCC({ ViewPLID: l.plid, InGameCam: cam })); } catch {} }
+  // kamera samo na auto ovog računala; prije se slala za svaku traku pa je zadnja (npr. AI na traci 2) "ukrala" pogled
+  const me = localHuman();
+  if (me) { try { inSim.send(new IS_SCC({ ViewPLID: me.plid, InGameCam: cam })); } catch {} }
 }
 
 const dataDir = path.join(here, 'data');
@@ -54,12 +63,43 @@ const saveBoard = () => { fs.writeFileSync(boardFile, JSON.stringify(board, null
 // Šalje cijelu ljestvicu nakon svake runde; ako nema interneta, pokušava ponovno svakih 30 s.
 // Ključ je samo lokalno (lokalno-web-kljuc.txt, nije u gitu); bez ključa ili s --no-web ništa se ne šalje.
 const webUrl = argVal('--web-url') || cfg.web?.url || '';
-const webKeyFile = path.join(here, 'lokalno-web-kljuc.txt');
+const webKeyFile = argVal('--web-key-file') ? path.resolve(argVal('--web-key-file')) : path.join(here, 'lokalno-web-kljuc.txt');
+const station = localLaneIdx + 1;          // broj stanice na webu = traka ovog laptopa (lokalno-traka.txt)
 const webKey = fs.existsSync(webKeyFile) ? fs.readFileSync(webKeyFile, 'utf8').trim() : '';
 const webOn = !!(webUrl && webKey && !args.includes('--no-web'));
+// TESTNI laptop (lokalno-test.txt ili --test): smije glumiti stanicu (naredbe s weba, prikaz uživo), ali samo dok je pravi
+// laptop te stanice ugašen, i nikad ne šalje svoju ljestvicu.
+// Dva laptopa s istom stanicom dobivaju iste naredbe s weba i prepisuju si ljestvicu, pa se testni laptop sam povuče
+// čim vidi da web za njegovu stanicu piše netko drugi. Pravi laptop (bez lokalno-test.txt) uvijek radi kao i prije.
+const testMode = args.includes('--test') || fs.existsSync(path.join(here, 'lokalno-test.txt'));
+let webActive = !testMode, peerMismatch = 0, lastSentState = null, peerMsg = '';
+const stateKey = (st) => st ? JSON.stringify([st.phase, st.car, st.lane?.name, st.lane?.distance_m, st.lane?.finished]) : '';
+function peerLog(m) { if (m !== peerMsg) { peerMsg = m; console.log('[web] ' + m); } }
+async function checkPeer() {
+  try {
+    const res = await fetch(webUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: webKey, stations: 1 }), signal: AbortSignal.timeout(5000) });
+    const j = await res.json().catch(() => ({}));
+    if (!j.ok) { webActive = false; return peerLog('testni laptop: ne mogu provjeriti stanicu (' + (j.error || res.status) + '), ostajem bez weba'); }
+    const r = (j.stations || []).find(x => x.station === station) || {};
+    if (!webActive) {
+      if (r.online) return peerLog(`testni laptop: stanica ${station} je zauzeta (pravi laptop radi), čekam bez weba`);
+      webActive = true; peerMismatch = 0; lastSentState = null;
+      return peerLog(`testni laptop: stanica ${station} je slobodna, glumim je`);
+    }
+    // aktivni testni laptop: ako stanje na webu nije ono što smo mi zadnje poslali, piše ga još netko
+    if (lastSentState && r.state && stateKey(r.state) !== stateKey(lastSentState)) peerMismatch++; else peerMismatch = 0;
+    if (peerMismatch >= 2) { webActive = false; peerLog(`testni laptop: stanicu ${station} piše i drugi laptop, povlačim se s weba`); }
+  } catch {}
+}
+// dok čeka, provjerava svake 4 s; dok glumi stanicu, provjera ide tik prije svakog trećeg vlastitog upisa (pollRemote),
+// jer se tada vidi je li netko drugi pisao u zadnjih ~1,5 s
+let pollCount = 0;
+if (webOn && testMode) { console.log(`TESTNI laptop: stanica ${station} samo dok je pravi laptop ugašen`); checkPeer(); setInterval(() => { if (!webActive) checkPeer(); }, 4000); }
 let webDirty = false, webBusy = false, lastSantaM = 0;
 async function pushWeb() {
-  if (!webOn || webBusy || !webDirty) return;
+  // testni laptop nikad ne šalje ljestvicu: zamijenio bi prave rezultate stanice (rezultati mu ostaju lokalno)
+  if (!webOn || testMode || webBusy || !webDirty) return;
   webBusy = true;
   const best = new Map();                 // jedan redak po nadimku: najbolja vožnja
   for (const r of board) { const b = best.get(r.name); if (!b || rankCompare(r, b) < 0) best.set(r.name, r); }
@@ -67,7 +107,7 @@ async function pushWeb() {
     .map(r => ({ name: r.name, distance_m: r.distance_m, beat_santa: !!r.beat_santa, time_s: r.time_s ?? null, failed: r.failed ?? null, at: r.at }));
   try {
     const res = await fetch(webUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key: webKey, board: rows, finish_m: round.finishM, santa_m: lastSantaM }), signal: AbortSignal.timeout(8000) });
+      body: JSON.stringify({ key: webKey, station, board: rows, finish_m: round.finishM, santa_m: lastSantaM }), signal: AbortSignal.timeout(8000) });
     const j = await res.json().catch(() => ({}));
     if (res.ok && j.ok) { webDirty = false; console.log(`[web] ljestvica poslana (${j.rows} redaka)`); }
     else console.log('[web] odbijeno:', res.status, j.error || '');
@@ -75,13 +115,12 @@ async function pushWeb() {
   webBusy = false;
 }
 if (webOn) setInterval(pushWeb, 30000);
-
 // Utrka uživo na webu: dok runda traje, svake 2 s pošalje kratko stanje (nadimci, metri, Djed, preostalo vrijeme).
 // Kad runda završi, pošalje live:null pa web makne okvir "UŽIVO". Isključi s "web.live": false u config.json.
 const liveOn = webOn && cfg.web?.live !== false;
 let liveBusy = false, liveWasOn = false;
 async function pushLive() {
-  if (!liveOn || liveBusy) return;
+  if (!liveOn || !webActive || liveBusy) return;
   const on = round.phase === 'countdown' || round.phase === 'running';
   if (!on && !liveWasOn) return;
   liveBusy = true;
@@ -97,12 +136,63 @@ async function pushLive() {
   } : null;
   try {
     const res = await fetch(webUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key: webKey, live }), signal: AbortSignal.timeout(4000) });
+      body: JSON.stringify({ key: webKey, station, live }), signal: AbortSignal.timeout(4000) });
     if (res.ok) liveWasOn = on;
   } catch {}
   liveBusy = false;
 }
 if (liveOn) setInterval(pushLive, 2000);
+
+// Upravljanje s weba (operator.html na stagingu, s bilo kojeg uređaja). Laptop je iza routera, pa web ne može zvati njega:
+// laptop svake ~1,5 s javi svoje stanje i povuče naredbe za svoju stanicu (api.php, "poll"). Naredbe izvršava kroz vlastiti
+// lokalni API (isto kao gumbi na lokalnoj operaterskoj stranici). Isključi s "web.remote": false u config.json.
+const remoteOn = webOn && cfg.web?.remote !== false;
+let remoteAck = -1, remoteBusy = false, remoteErr = '', remoteOkAt = 0;
+function remoteState() {
+  const s = snapshot(), l = s.lanes[localLaneIdx] || {};
+  return {
+    phase: s.phase, time_left_s: Math.max(0, Math.round(s.timeLeftS ?? 0)), lfs: s.lfs.connected, race: s.lfs.race > 0,
+    car: localHuman()?.name || '', prep: s.prep, level: String(round.level),
+    levels: Object.fromEntries(Object.entries(cfg.levels).map(([k, v]) => [k, v.label])),
+    lane: { name: l.name || '', distance_m: l.distance_m || 0, finished: !!l.finished, failed: l.failed ?? null, time_s: l.time_s ?? null,
+      beat_santa: !!(lastResult || []).find(x => x.name === l.name && x.beat_santa) },
+    santa_m: Math.round(round.santa.active ? round.santa.distance : 0), error: remoteErr,
+  };
+}
+async function localApi(action, body = {}) {
+  const r = await fetch(`http://127.0.0.1:${cfg.http.port}/api/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  return r.ok ? '' : (j.error || j.reason || `${action}: greška ${r.status}`);
+}
+async function runRemote(c) {
+  console.log(`[web] naredba ${c.seq}: ${c.action}${c.name !== undefined ? ' "' + c.name + '"' : ''}${c.level ? ' ' + c.level : ''}`);
+  const map = { name: ['lane', { i: localLaneIdx, name: c.name ?? '' }], start: ['start'], stop: ['stop'], new: ['new'], prepare: ['prepare'], level: ['level', { level: c.level }] };
+  const m = map[c.action]; if (!m) return;
+  remoteErr = await localApi(m[0], m[1]).catch(e => e.message);
+  if (remoteErr) console.log('[web] ' + remoteErr);
+}
+async function pollRemote() {
+  if (!webActive) return;
+  if (remoteBusy) return;
+  remoteBusy = true;
+  if (testMode && ++pollCount % 3 === 0) { await checkPeer(); if (!webActive) { remoteBusy = false; return; } }
+  try {
+    const res = await fetch(webUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: webKey, station, poll: { ack: remoteAck, state: (lastSentState = remoteState()) } }), signal: AbortSignal.timeout(5000) });
+    const j = await res.json();
+    if (j.ok) {
+      if (!remoteOkAt) console.log(`[web] upravljanje s weba spojeno (stanica ${station})`);
+      remoteOkAt = Date.now();
+      const cmds = (j.cmds || []).sort((a, b) => a.seq - b.seq);
+      remoteAck = Math.max(remoteAck, j.seq ?? 0, ...cmds.map(c => c.seq));
+      // naredbe ne čekamo (START s pripremom LFS-a traje ~30 s); redom, jedna za drugom
+      remoteQueue = remoteQueue.then(async () => { for (const c of cmds) await runRemote(c); });
+    } else console.log('[web] upravljanje:', j.error || res.status);
+  } catch (e) { if (remoteOkAt && Date.now() - remoteOkAt > 15000) { console.log('[web] nema veze s webom:', e.message); remoteOkAt = 0; } }
+  remoteBusy = false;
+}
+let remoteQueue = Promise.resolve();
+if (remoteOn) { setInterval(pollRemote, 1500); console.log(`Upravljanje s weba: stanica ${station}, ${webUrl.replace(/api\.php$/, 'operator.html')}`); }
 
 const round = createRound(cfg);
 const players = new Map(); // plid -> {plid, ucid, name, ai}
@@ -193,10 +283,17 @@ const ui = createLfsUi((pkt) => { if (lfsConnected) { try { inSim.send(pkt); } c
 
 function applyHandicaps(on) {
   const r = cfg.race || {};
-  if (round.santa.plid != null && lfsConnected && (r.santa_intake_pct || r.santa_mass_kg)) {
-    try { inSim.send(new IS_PLH({ ReqI: 0, NumP: 1, HCaps: [new PlayerHCap({ PLID: round.santa.plid,
+  // težina mijenja samo Djeda: jačina njegovog auta (levels.N.santa_intake_pct); Grinch i Nikola kao djeca (extra_intake_pct)
+  const santaTRes = cfg.levels[String(round.level)]?.santa_intake_pct ?? r.santa_intake_pct ?? 0;
+  const aiCaps = [];
+  if (round.santa.plid != null) aiCaps.push(new PlayerHCap({ PLID: round.santa.plid,
       Flags: PlayerHCapFlags.MASS | PlayerHCapFlags.INTAKE_RESTRICTION | PlayerHCapFlags.SILENT,
-      H_Mass: on ? (r.santa_mass_kg || 0) : 0, H_TRes: on ? (r.santa_intake_pct || 0) : 0 })] })); } catch (e) { console.log('PLH Djed:', e.message); }
+      H_Mass: on ? (r.santa_mass_kg || 0) : 0, H_TRes: on ? santaTRes : 0 }));
+  for (const e of round.extras || []) if (e.plid != null) aiCaps.push(new PlayerHCap({ PLID: e.plid,
+      Flags: PlayerHCapFlags.MASS | PlayerHCapFlags.INTAKE_RESTRICTION | PlayerHCapFlags.SILENT,
+      H_Mass: 0, H_TRes: on ? (r.extra_intake_pct || 0) : 0 }));
+  if (aiCaps.length && lfsConnected) {
+    try { inSim.send(new IS_PLH({ ReqI: 0, NumP: aiCaps.length, HCaps: aiCaps })); } catch (e) { console.log('PLH AI:', e.message); }
   }
   if (cfg.handicaps === false) return;
   const lv = cfg.levels[String(round.level)];
@@ -225,7 +322,9 @@ function snapshot() {
   const target = levelTarget(cfg, round.level);
   return {
     t: now,
-    lfs: { connected: lfsConnected, host: cfg.lfs.host, port: cfg.lfs.port },
+    lfs: { connected: lfsConnected, host: cfg.lfs.host, port: cfg.lfs.port, race: raceInProg },
+    prep: { running: prep.running, ok: prep.ok, last: prep.lines.at(-1) || '' },
+    local_lane: localLaneIdx,
     phase: round.phase,
     level: round.level,
     assist: resolveAssist(round.level),
@@ -280,6 +379,33 @@ setInterval(() => {
   if (clients.size && (round.phase !== 'idle' || Math.random() < 0.2)) broadcast();
 }, 200);
 
+// ---------- Priprema LFS-a s weba (tools/pripremi-utrku.mjs) ----------
+// Single Player, staza, ciljna linija, AI Mraz/Grinch/Nikola, dijete na startnoj listi, KRENI. Pokreće je START
+// (kad LFS nije u utrci ili nema auta za dijete) ili gumb "Pripremi LFS" na operaterskoj stranici.
+let prep = { running: false, ok: null, lines: [] }, prepPromise = null;
+function prepareLfs() {
+  if (prepPromise) return prepPromise;
+  prep = { running: true, ok: null, lines: ['Pripremam LFS...'] }; broadcast();
+  const a = [path.join(here, 'tools', 'pripremi-utrku.mjs')];
+  if (args.includes('--bez-djeteta')) a.push('--bez-djeteta');
+  prepPromise = new Promise((resolve) => {
+    const ch = spawn(process.execPath, a, { cwd: here });
+    const onData = (d) => {
+      for (const l of String(d).split(/\r?\n/).map(s => s.trim()).filter(Boolean)) { prep.lines.push(l); console.log('[priprema] ' + l); }
+      if (prep.lines.length > 60) prep.lines.splice(0, prep.lines.length - 60);
+      broadcast();
+    };
+    ch.stdout.on('data', onData); ch.stderr.on('data', onData);
+    ch.on('close', (code) => {
+      prep.running = false; prep.ok = code === 0; prepPromise = null;
+      try { refreshPlayers(); inSim.send(new IS_TINY({ ReqI: 3, SubT: TinyType.TINY_SST })); } catch {}
+      setTimeout(() => { broadcast(); resolve(prep.ok); }, 1800);   // pričekaj svjež popis igrača (NPL)
+    });
+  });
+  return prepPromise;
+}
+const humanFree = (taken) => [...players.values()].find(p => !p.ai && !taken.has(p.plid));
+
 // ---------- HTTP ----------
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
 function readBody(req) {
@@ -300,6 +426,12 @@ const server = http.createServer(async (req, res) => {
     switch (url.pathname) {
       case '/api/lane': {
         const ok = configureLane(round, Number(b.i), { name: b.name, plid: b.plid });
+        // nadimak upisan na traku ovog laptopa: odmah joj daj auto ovog računala (igrač 1 na laptopu 1, igrač 2 na laptopu 2)
+        const me = lfsConnected ? localHuman() : null;
+        if (ok && me && Number(b.i) === localLaneIdx && b.name && b.plid === undefined) {
+          round.lanes.forEach((l, i) => { if (i !== localLaneIdx && l.plid === me.plid) configureLane(round, i, { plid: null }); });
+          configureLane(round, localLaneIdx, { plid: me.plid });
+        }
         broadcast(); return json(res, ok ? 200 : 409, { ok });
       }
       case '/api/level': {
@@ -307,11 +439,35 @@ const server = http.createServer(async (req, res) => {
         if (!cfg.levels[lv] || round.phase === 'running' || round.phase === 'countdown') return json(res, 409, { ok: false });
         round.level = Number(lv); broadcast(); return json(res, 200, { ok: true });
       }
+      case '/api/prepare': {
+        if (!lfsConnected) return json(res, 409, { ok: false, error: 'LFS nije spojen (pokreni LFS s /insim=29999).' });
+        if (round.phase === 'running' || round.phase === 'countdown') return json(res, 409, { ok: false, error: 'Vožnja je u tijeku.' });
+        const okp = await prepareLfs();
+        return json(res, okp ? 200 : 409, okp ? { ok: true } : { ok: false, error: 'Priprema LFS-a nije uspjela: ' + (prep.lines.at(-1) || '') });
+      }
       case '/api/start': {
-        if (lfsConnected && raceInProg === 0) return json(res, 409, { ok: false, error: 'U LFS-u utrka nije pokrenuta. Klikni GO (Single Player) pa ponovno START.' });
+        if (round.phase === 'running' || round.phase === 'countdown') return json(res, 409, { ok: false, error: 'Vožnja je već u tijeku.' });
+        // sve s weba: ako LFS nije u utrci ili nema auta za dijete, prvo složi utrku
+        const named = round.lanes.filter(l => l.name);
+        const needKidCar = named.some(l => l.plid == null) && !humanFree(new Set(named.map(l => l.plid)));
+        if (lfsConnected && (raceInProg === 0 || needKidCar)) {
+          const okp = await prepareLfs();
+          if (!okp) { broadcast(); return json(res, 409, { ok: false, error: 'Priprema LFS-a nije uspjela: ' + (prep.lines.at(-1) || '') }); }
+        }
+        // auto kojeg više nema (nova utrka = novi PLID) se odbaci; traka s nadimkom bez auta dobije slobodni ljudski auto
+        if (lfsConnected) round.lanes.forEach(l => { if (l.plid != null && !players.has(l.plid)) l.plid = null; });
+        // auto ovog računala uvijek vozi "svoja" traka (lokalno-traka.txt); s drugih traka se makne
+        const me = lfsConnected ? localHuman() : null;
+        if (me && round.lanes[localLaneIdx]?.name) {
+          round.lanes.forEach((l, i) => { if (i !== localLaneIdx && l.plid === me.plid) configureLane(round, i, { plid: null }); });
+          configureLane(round, localLaneIdx, { plid: me.plid });
+        }
+        const used = new Set(round.lanes.map(l => l.plid).filter(p => p != null));
+        round.lanes.forEach((l, i) => { if (l.name && l.plid == null) { const h = humanFree(used); if (h) { configureLane(round, i, { plid: h.plid }); used.add(h.plid); } } });
+        if (lfsConnected && raceInProg === 0) return json(res, 409, { ok: false, error: 'U LFS-u utrka nije pokrenuta. Klikni "Pripremi LFS" pa ponovno START.' });
         const missing = round.lanes.filter(l => l.plid != null && l.name && lfsConnected && !players.has(l.plid));
         if (missing.length) return json(res, 409, { ok: false, error: `Auto za "${missing.map(l => l.name).join('", "')}" više nije na stazi. Ponovno odaberi auto.` });
-        const canRestart = lfsConnected && cfg.race?.restart_on_start !== false && round.santaDelayS > 0;
+        const canRestart = lfsConnected && cfg.race?.restart_on_start !== false;
         const late = canRestart && cfg.race?.santa_start === 'pits';
         round.santaHold = canRestart && !late && (cfg.race?.santa_start ?? 'grid') === 'grid'; round.santaGrid = null;
         round.santaJoinLate = late;

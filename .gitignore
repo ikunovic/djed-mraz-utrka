@@ -8,3 +8,5 @@ model/upload/pregled-snimki.jpg
 lokalno-web-kljuc.txt
 data/rezultati-*.json
 *.blend1
+lokalno-traka.txt
+lokalno-*

@@ -1,11 +1,35 @@
 {
-  "lfs": { "host": "127.0.0.1", "port": 29999, "admin_password": "" },
+  "lfs": {
+    "host": "127.0.0.1",
+    "port": 29999,
+    "admin_password": ""
+  },
   "default_level": "2",
   "levels": {
-    "1":   { "label": "Mlađi (do 60 km/h)",   "max_kmh": 60,  "base_restriction_pct": 15, "extra_mass_kg": 0 },
-    "2":   { "label": "Srednji (do 90 km/h)", "max_kmh": 90,  "base_restriction_pct": 5,  "extra_mass_kg": 0 },
-    "3":   { "label": "Stariji (do 130 km/h)","max_kmh": 130, "base_restriction_pct": 0,  "extra_mass_kg": 0 },
-    "off": { "label": "Bez ograničenja",       "max_kmh": null,"base_restriction_pct": 0,  "extra_mass_kg": 0 }
+    "1": {
+      "label": "Bez granice brzine, 50 % snage",
+      "max_kmh": null,
+      "base_restriction_pct": 50,
+      "extra_mass_kg": 0
+    },
+    "2": {
+      "label": "Bez granice brzine, 50 % snage",
+      "max_kmh": null,
+      "base_restriction_pct": 50,
+      "extra_mass_kg": 0
+    },
+    "3": {
+      "label": "Bez granice brzine, 50 % snage",
+      "max_kmh": null,
+      "base_restriction_pct": 50,
+      "extra_mass_kg": 0
+    },
+    "off": {
+      "label": "Bez ograničenja (puna snaga)",
+      "max_kmh": null,
+      "base_restriction_pct": 0,
+      "extra_mass_kg": 0
+    }
   },
   "control": {
     "tolerance_kmh": 2,
@@ -16,7 +40,18 @@
     "warn_every_s": 4,
     "hard_after_s": 6
   },
-  "commands": { "prefix": "!", "admin_ucids": [0], "language": "hr" },
+  "commands": {
+    "prefix": "!",
+    "admin_ucids": [
+      0
+    ],
+    "language": "hr"
+  },
   "exempt_names": [],
-  "messages": { "warn": "Polako! Limit je {max} km/h.", "level": "Razina: {label}", "off": "Ograničenje isključeno." }
+  "messages": {
+    "warn": "Polako! Limit je {max} km/h.",
+    "level": "Razina: {label}",
+    "off": "Ograničenje isključeno."
+  },
+  "notes": "19.12.: nema granice brzine (gušenje na 90 km/h osjećalo se kao proklizavanje kvačila). Ljudski auti stalno na 50 % intake restriction (slabiji auto). Težinu mijenja samo Djed (santa_delay_s po razini u config.json)."
 }

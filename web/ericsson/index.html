@@ -37,6 +37,9 @@
   .bar { height:6px; background:#24406f; border-radius:3px; margin:2px 0 6px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--gold); }
   .bar.s i { background:var(--red); }
   footer { margin-top:22px; text-align:center; color:var(--mute); font-size:12px; }
+.next{margin:12px 0;padding:12px 14px;border:2px dashed #ffffff55;border-radius:14px}
+.next .nt{font-weight:700;margin-bottom:6px}.next .ng{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.next ol{margin:4px 0 0;padding-left:22px}.next li.f{font-weight:700;font-size:1.15em}
 </style>
 </head>
 <body>
@@ -48,6 +51,7 @@
   </header>
   <div class="goal"><span>Cilj: <b id="fm">1500 m</b> · tko prvi stigne · najviše 90 s</span></div>
   <div id="live" class="live" hidden></div>
+  <div id="next" class="next" hidden></div>
   <h2>🏁 Najbrži</h2>
   <ol id="board"><li class="empty" style="display:block">Učitavam…</li></ol>
   <h2 id="resth" hidden>Nisu stigli do cilja</h2>
@@ -70,15 +74,18 @@ async function load() {
       : '<li class="empty" style="display:block">Još nitko nije stigao do cilja. Budi prvi!</li>';
     $('resth').hidden = !rest.length;
     $('rest').innerHTML = rest.slice(0, 20).map((x) => `<li><span class="n">${esc(x.name)}</span><span class="d">${x.failed === 'udarac' ? 'udarac' : x.distance_m + ' m'}</span></li>`).join('');
-    const L = d.live, fm = d.finish_m || 1500;
+    const lives = d.lives || (d.live ? [d.live] : []), L = lives[0], fm = d.finish_m || 1500;   // v3: svaka stanica (laptop) svoja vožnja
     $('live').hidden = !L;
     if (L) {
       const bar = (m, c) => `<div class="bar ${c || ''}"><i style="width:${Math.min(100, m / fm * 100)}%"></i></div>`;
-      $('live').innerHTML = `<div class="top"><span><span class="dot">●</span> UŽIVO</span><span>${L.phase === 'countdown' ? 'start…' : L.time_left_s + ' s'}</span></div>`
+      $('live').innerHTML = lives.map((L) => `<div class="top"><span><span class="dot">●</span> UŽIVO</span><span>${L.phase === 'countdown' ? 'start…' : L.time_left_s + ' s'}</span></div>`
         + L.kids.map((k) => `<div class="row"><span>${esc(k.name)}</span><span>${k.finished && k.time_s != null ? '🏁 ' + fmtT(k.time_s) : k.failed === 'udarac' ? 'udarac' : k.distance_m + ' m'}</span></div>${bar(k.distance_m)}`).join('')
-        + `<div class="row"><span>🎅 Djed Mraz</span><span>${L.santa_wait_s ? 'puni vreću… ' + L.santa_wait_s + ' s' : L.santa_m + ' m'}</span></div>${bar(L.santa_m, 's')}`;
+        + `<div class="row"><span>🎅 Djed Mraz</span><span>${L.santa_wait_s ? 'puni vreću… ' + L.santa_wait_s + ' s' : L.santa_m + ' m'}</span></div>${bar(L.santa_m, 's')}`).join('<div style="height:10px"></div>');
     }
-    clearTimeout(timer); timer = setTimeout(load, L ? 2000 : 10000);
+    const Q = d.queues || {}, qs = Object.keys(Q).filter((k) => (Q[k] || []).length);
+    $('next').hidden = !qs.length;
+    $('next').innerHTML = '<div class="nt">⏭ Sljedeći na redu</div><div class="ng">' + qs.map((k) => `<div><b>Igrač ${esc(k)}</b><ol>${Q[k].map((n, i) => `<li${i ? '' : ' class="f"'}>${esc(n)}</li>`).join('')}</ol></div>`).join('') + '</div>';
+    clearTimeout(timer); timer = setTimeout(load, L ? 2000 : 5000);
     $('upd').textContent = d.updated ? 'zadnje: ' + d.updated.slice(11, 16) : '';
   } catch (e) { $('upd').textContent = 'nema veze, pokušavam opet…'; clearTimeout(timer); timer = setTimeout(load, 10000); }
 }

@@ -33,7 +33,8 @@ table{width:100%;border-collapse:collapse;font-size:16px}td{padding:6px 4px;bord
 <body>
 <main>
 <h1>Djed Mraz utrka: operater</h1>
-<div class="card st"><span><i class="dot" id="dLfs"></i><span id="tLfs">LFS</span></span><span id="tPl"></span><span id="tPh"></span></div>
+<div class="card st"><span><i class="dot" id="dLfs"></i><span id="tLfs">LFS</span></span><span id="tPl"></span><span id="tPh"></span><span id="tRace"></span></div>
+<div class="card"><button id="prep" style="width:100%">Pripremi LFS (utrka, Djed i AI, dijete)</button><div id="tPrep" style="margin-top:8px;font-size:15px;color:var(--muted)"></div></div>
 <div class="card"><label>Težina</label><div class="lv" id="levels"></div><small id="lvInfo"></small></div>
 <div class="card grid" id="lanes"></div>
 <div class="card"><div class="big" id="clock">—</div><button class="go" id="go">START</button>
@@ -49,7 +50,7 @@ let built=false;
 function build(){
   $('levels').innerHTML=Object.entries(S.levels).map(([k,v])=>`<button data-k="${k}">${esc(v.label)}</button>`).join('');
   $('levels').onclick=e=>{const k=e.target.dataset.k;if(k)api('level',{level:k})};
-  $('lanes').innerHTML=[0,1].map(i=>`<div><label>Traka ${i+1}: nadimak</label><input id="n${i}" maxlength="20" placeholder="npr. Lana" autocomplete="off">
+  $('lanes').innerHTML=[0,1].map(i=>`<div><label id="l${i}">Traka ${i+1}: nadimak</label><input id="n${i}" maxlength="20" placeholder="npr. Lana" autocomplete="off">
   <label style="margin-top:8px">Auto (igrač u LFS-u)</label><select id="p${i}"></select></div>`).join('');
   [0,1].forEach(i=>{
     $('n'+i).oninput=()=>api('lane',{i,name:$('n'+i).value});
@@ -71,12 +72,17 @@ function render(){
     if(p.dataset.o!==opts){p.innerHTML=opts;p.dataset.o=opts}
     p.value=l.plid==null?'':String(l.plid);n.disabled=p.disabled=busy;
   });
-  $('go').disabled=busy;$('stop').disabled=!busy;$('next').disabled=S.phase!=='finished';
+  const pr=S.prep||{};$('prep').disabled=busy||pr.running||!S.lfs.connected;$('prep').textContent=pr.running?'Pripremam LFS...':'Pripremi LFS (utrka, Djed i AI, dijete)';
+  $('tPrep').textContent=pr.running?pr.last:pr.ok===true?'LFS spreman: '+pr.last:pr.ok===false?'Priprema nije uspjela: '+pr.last:'START sam pripremi LFS ako treba.';
+  $('tRace').textContent=S.lfs.connected?(S.lfs.race>0?'Utrka vozi':'LFS u izborniku'):'';
+  [0,1].forEach(i=>$('l'+i).textContent=`Traka ${i+1}${S.local_lane===i?' (dijete za ovim laptopom)':''}: nadimak`);
+  $('go').disabled=busy||pr.running;$('stop').disabled=!busy;$('next').disabled=S.phase!=='finished';
   const left=S.phase==='running'||S.phase==='countdown'?Math.max(0,S.timeLeftS-(Date.now()-S.t)/1000):S.timeLeftS;
   $('clock').textContent=S.phase==='idle'?'—':S.phase==='finished'?'KRAJ: '+S.lanes.filter(l=>l.active).map(l=>`${l.name} ${l.distance_m} m`).join(' | '):Math.ceil(left)+' s';
   $('board').innerHTML=S.board.map(r=>`<tr><td>${esc(r.name)}</td><td><b>${r.distance_m} m</b></td><td>${r.beat_santa?'🎅 pobjeda':''}</td><td><button class="x" data-at="${r.at}" data-n="${esc(r.name)}">✕</button></td></tr>`).join('')||'<tr><td>Još nema rezultata</td></tr>';
 }
-$('go').onclick=async()=>{const r=await api('start');if(!r.ok)alert(r.error||'Ne mogu pokrenuti.')};
+$('go').onclick=async()=>{$('go').textContent='...';const r=await api('start');$('go').textContent='START';if(!r.ok)alert(r.error||'Ne mogu pokrenuti.')};
+$('prep').onclick=async()=>{const r=await api('prepare');if(!r.ok)alert(r.error||'Priprema nije uspjela.')};
 $('stop').onclick=()=>api('stop');$('next').onclick=()=>api('new');
 $('clr').onclick=()=>{if(confirm('Obrisati CIJELU ljestvicu?'))api('board/clear',{confirm:'DA'})};
 $('board').onclick=e=>{const a=e.target.dataset.at;if(a&&confirm('Ukloniti rezultat '+e.target.dataset.n+'?'))api('board/remove',{at:a})};

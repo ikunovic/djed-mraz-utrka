@@ -1,5 +1,8 @@
 # START OVDJE: preuzimanje projekta (za čovjeka ili AI)
 
+> **Stanje 19.12.2026. (vrijedi ispred starijeg teksta ispod):** nema granice brzine, svi ljudski auti stalno na 50 % snage; Djed kreće u isto vrijeme kao svi (zadnji na startu); težina mijenja samo jačinu Djedovog auta. Update laptopa: [UPDATE-LAPTOPA.md](UPDATE-LAPTOPA.md).
+
+
 © 2026 roboZebra & Robokacija. Sva prava pridržana.
 
 Ovo je sve što treba da netko drugi nastavi raditi na igri "Utrka s Djedom Mrazom" (Live for Speed). Stanje je od 17.12.2026., a event je 19.12.2026.

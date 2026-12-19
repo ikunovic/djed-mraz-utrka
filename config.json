@@ -14,29 +14,32 @@
   },
   "levels": {
     "1": {
-      "label": "Lakša (mlađi)",
-      "intake_restriction_pct": 30,
+      "label": "Lakša (Djed slabiji)",
+      "intake_restriction_pct": 0,
       "extra_mass_kg": 0,
-      "target_m": 1400,
-      "profile": "mladi"
+      "target_m": 1500,
+      "profile": "mladi",
+      "santa_intake_pct": 45
     },
     "2": {
       "label": "Srednja",
-      "intake_restriction_pct": 12,
-      "extra_mass_kg": 0,
-      "target_m": 1400,
-      "profile": "srednji"
-    },
-    "3": {
-      "label": "Teška (stariji)",
       "intake_restriction_pct": 0,
       "extra_mass_kg": 0,
-      "target_m": 1400,
-      "profile": "stariji"
+      "target_m": 1500,
+      "profile": "srednji",
+      "santa_intake_pct": 30
+    },
+    "3": {
+      "label": "Teža (Djed jači)",
+      "intake_restriction_pct": 0,
+      "extra_mass_kg": 0,
+      "target_m": 1500,
+      "profile": "stariji",
+      "santa_intake_pct": 15
     }
   },
   "santa_name": "Djed Mraz",
-  "notes": "Razine i ciljevi (target_m) su procjena: namjesti ih na probnoj vožnji na licu mjesta.",
+  "notes": "Težina mijenja samo Djeda (AI): santa_intake_pct = koliko mu je auto prigušen (manje = jači Djed). Djeca i Grinch/Nikola su na 50 %, bez granice brzine.",
   "web": {
     "url": "https://staging.robokacija.hr/apps/ericsson/api.php",
     "live": true
@@ -44,11 +47,11 @@
   "race": {
     "finish_m": 1500,
     "crash_ms": 3,
-    "santa_intake_pct": 50,
-    "santa_mass_kg": 200,
+    "santa_intake_pct": 30,
+    "santa_mass_kg": 0,
     "virtual_santa_s": 75,
-    "notes": "Djed (AI \"Mraz\") santa_delay_s stoji iza zadnjeg auta na startu (IS_JRR ga stalno vraća na tu točku), zatim vozi sam. santa_start \"pits\" = stari način (gledatelj pa izlazak iz boksa). Grinch i Nikola (AI) voze od starta kao mini utrka.",
-    "santa_delay_s": 17,
+    "notes": "19.12.: Djed (AI \"Mraz\") kreće u isto vrijeme kao svi, samo zadnji na startu (IS_JRR ga 1 s drži iza zadnjeg auta). Djed ima jači auto: intake po razini (levels.N.santa_intake_pct; ljudi 50 % u limiter-config.json). Grinch i Nikola (AI) na extra_intake_pct kao djeca.",
+    "santa_delay_s": 1,
     "restart_on_start": true,
     "santa_ai_name": "Mraz",
     "santa_join_late": false,
@@ -57,6 +60,7 @@
       "Nikola"
     ],
     "santa_start": "grid",
-    "layout": "djedmraz"
+    "layout": "djedmraz",
+    "extra_intake_pct": 50
   }
 }
